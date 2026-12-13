@@ -47,7 +47,6 @@ Cloudflare Worker의 Variables and Secrets에 일반 변수로 등록합니다.
 | `GITHUB_CLIENT_ID` | GitHub OAuth App의 Client ID |
 | `RESEND_FROM` | Resend에서 검증한 발신 주소 |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile Site Key |
-| `OWNER_EMAIL` | 최초 관리자 계정에 사용할 이메일 |
 | `GALLERIES_JSON` | 수집 갤러리 설정. 기본값은 `[{"id":"onshinproject","path":"mgallery"}]` |
 | `MAX_CRAWL_PAGES` | 갱신 시 확인할 최대 페이지 수. 기본값 `20` |
 
@@ -86,13 +85,28 @@ npm run deploy:cron
 
 이 Secrets는 웹 앱 Worker에도 별도로 등록해야 수동 수집이 동작합니다. 기존 `dcbanlist-worker`의 Cron은 새 예약 Worker를 켜기 직전에 끄세요. 두 DB는 별도 잠금을 쓰므로 Cron을 동시에 실행하면 중복 수집될 수 있습니다. 이전 D1/KV는 전환을 확인할 때까지 보존합니다.
 
-## 첫 실행
+## 최초 관리자 지정 및 첫 실행
 
-1. `OWNER_EMAIL`에 지정한 이메일로 `/signup`에서 가입하고 Resend 확인 메일을 인증합니다. 확인 후 해당 계정이 최초 관리자가 됩니다.
-2. `/admin/archive`에서 **현재 D1에서 스냅샷 생성**을 실행합니다. 새 KV에 기존 기록을 복사할 필요는 없습니다. 스냅샷은 D1에서 다시 만듭니다.
-3. 같은 화면에서 공유 열람 토큰을 설정합니다. 토큰 원문은 다시 볼 수 없으며 D1에는 해시만 저장됩니다.
-4. 필요하면 열람 계정을 승인하고 수동 수집을 실행해 상태와 Worker 로그를 확인합니다.
-5. 예약 Worker를 활성화하고 기존 Worker의 Cron을 중단합니다.
+1. 사이트에 가입해 본인 계정을 만듭니다. 이메일·비밀번호 가입은 확인 메일 인증을 마치고, GitHub 가입은 본인 GitHub 계정으로 로그인합니다.
+2. Cloudflare 대시보드에서 `nahida-dev-db`의 D1 Console을 열고 먼저 계정을 확인합니다.
+
+   ```sql
+   SELECT id, email, role, emailVerified FROM user;
+   ```
+
+3. 본인 계정의 ID와 이메일이 맞는지 확인한 다음 그 계정만 관리자로 지정합니다. `<USER_ID>`와 `<YOUR_EMAIL>`을 실제 값으로 바꿔 실행합니다.
+
+   ```sql
+   UPDATE user
+   SET role = 'admin', updatedAt = CAST(strftime('%s', 'now') AS INTEGER) * 1000
+   WHERE id = '<USER_ID>' AND email = '<YOUR_EMAIL>' AND emailVerified = 1;
+   ```
+
+4. 변경된 행이 1개인지 확인하고 로그아웃한 뒤 다시 로그인합니다. `/admin`에 접속해 관리자 권한을 확인합니다. 가입자가 먼저 생겨도 기본 권한은 `user`이며, 관리자 권한은 위와 같이 운영자가 지정합니다.
+5. `/admin/archive`에서 **현재 D1에서 스냅샷 생성**을 실행합니다. 새 KV에 기존 기록을 복사할 필요는 없습니다. 스냅샷은 D1에서 다시 만듭니다.
+6. 같은 화면에서 공유 열람 토큰을 설정합니다. 토큰 원문은 다시 볼 수 없으며 D1에는 해시만 저장됩니다.
+7. 필요하면 열람 계정을 승인하고 수동 수집을 실행해 상태와 Worker 로그를 확인합니다.
+8. 예약 Worker를 활성화하고 기존 Worker의 Cron을 중단합니다.
 
 ## 개발 및 점검
 

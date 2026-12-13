@@ -15,15 +15,6 @@ export function getAuth() {
       role: { type: 'string', required: false, defaultValue: 'user', input: false },
       archiveApproved: { type: 'boolean', required: false, defaultValue: false, input: false }
     }, deleteUser: { enabled: true } },
-    databaseHooks: {
-      user: { update: { after: async (user: {id:string;email:string;emailVerified:boolean}) => {
-        const ownerEmail = env.OWNER_EMAIL?.trim().toLowerCase();
-        if (ownerEmail && user.email.toLowerCase() === ownerEmail && user.emailVerified) {
-          const admin = await env.DB.prepare("SELECT id FROM user WHERE role='admin' LIMIT 1").first();
-          if (!admin) await env.DB.prepare("UPDATE user SET role='admin',updatedAt=?1 WHERE id=?2").bind(Date.now(),user.id).run();
-        }
-      } } }
-    },
     emailAndPassword: { enabled: true, requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => sendAuthEmail(user.email, '비밀번호 재설정', `재설정 링크: ${url}`) },
     emailVerification: { sendOnSignUp: true, autoSignInAfterVerification: true,
