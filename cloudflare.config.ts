@@ -2,6 +2,7 @@ import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig({ worker: {
   name: 'nahida-dev', compatibilityDate: '2026-12-13',
+  workersDev: false, previewUrls: false,
   env: {
     DB: bindings.d1({ id: '43ca13d2-8364-42de-999d-741a294f1c6d', name: 'nahida-dev-db', dev: { remote: false } }),
     KV: bindings.kv({ id: '52d56f6cd97b41f2ab948079f37b2dd3', dev: { remote: false } }),
