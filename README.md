@@ -32,7 +32,7 @@ npx.cmd wrangler d1 migrations apply nahida-dev-db --remote
 ## 웹 앱 배포
 
 1. GitHub에 이 저장소를 올리고 Cloudflare Workers Builds에서 연결합니다.
-2. 저장소 루트 디렉터리와 빌드 명령 `npm run build`를 지정합니다. 패키지 설치는 `npm ci`를 사용합니다.
+2. 저장소 루트 디렉터리, 빌드 명령 `npm run build`, 배포 명령 `npx cf deploy --prebuilt`를 지정합니다. 패키지 설치는 `npm ci`를 사용합니다. 이 프로젝트는 `.cloudflare/output`을 생성하므로 배포에는 Wrangler가 아니라 Cloudflare CLI(`cf`)를 사용합니다.
 3. 최초 배포 전 또는 Cloudflare Worker 설정에서 아래 앱 변수와 Secrets를 입력합니다.
 4. Worker가 실제 사용할 HTTPS 주소를 `BETTER_AUTH_URL`에 설정하고 앱을 배포합니다. 커스텀 도메인이 아직 없으면 계정의 `workers.dev` 주소를 사용합니다.
 5. GitHub OAuth callback URL, Turnstile 허용 호스트, Resend 발신 도메인이 배포 주소와 일치하는지 확인합니다.
