@@ -1,33 +1,323 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  type Snapshot={updatedAt?:string;columns:string[];rows:string[][];ids:number[]};
-  let snapshot=$state<Snapshot|null>(null);let status=$state<any>(null);let loading=$state(true);let message=$state('');let query=$state('');let inputToken=$state('');let gallery=$state('');let scope=$state('all');let limit=$state(100);let selectedId=$state<number|null>(null);let contextStart=$state(0);let contextOpen=$state(false);
-  const token=$derived(page.url.searchParams.get('token')||'');
-  const galleries=$derived([...new Set((snapshot?.rows||[]).map(r=>r[0]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})));
-  const filtered=$derived((snapshot?.rows||[]).map((row,i)=>({row,id:snapshot?.ids[i]??i})).filter(({row})=>(!gallery||row[0]===gallery)&&(!query||String(scope==='all'?row.slice(1).join('\t'):row[Number(scope)+1]||'').toLowerCase().includes(query.trim().toLowerCase()))));
-  const galleryRows=$derived((snapshot?.rows||[]).map((row,i)=>({row,id:snapshot?.ids[i]??i})).filter(x=>x.row[0]===gallery));
-  const contextRows=$derived(contextOpen?galleryRows.slice(contextStart,contextStart+101):[]);
-  const shown=$derived(contextOpen?contextRows:filtered.slice(0,limit));
-  const selected=$derived(shown.find(x=>x.id===selectedId));
-  async function load(){loading=true;message='';try{const suffix=token?'?token='+encodeURIComponent(token):'';const [data,statusRes]=await Promise.all([fetch('/api/archive/data'+suffix,{cache:'no-store'}),fetch('/api/archive/refresh-status'+suffix,{cache:'no-store'})]);if(!data.ok){message=data.status===401?'열람 토큰을 입력하거나 승인된 계정으로 로그인하세요.':data.status===403?'계정에 아카이브 열람 승인이 필요합니다.':data.status===429?'요청이 많습니다. 잠시 후 다시 시도하세요.':data.status===503?'아직 스냅샷이 없습니다. 관리자에게 초기 스냅샷 생성을 요청하세요.':'아카이브를 불러오지 못했습니다.';snapshot=null;return}snapshot=await data.json();status=statusRes.ok?await statusRes.json():null;limit=100}catch{message='일시적인 오류가 발생했습니다. 다시 시도하세요.'}finally{loading=false}}
-  function submitToken(e:SubmitEvent){e.preventDefault();const value=inputToken.trim();if(!/^[A-Za-z0-9]{1,512}$/.test(value)){message='토큰은 영문자와 숫자만 입력할 수 있습니다.';return}const url=new URL(location.href);url.searchParams.set('token',value);location.assign(url)}
-  async function copy(){try{const text=selected?selected.row.slice(1).join('\t'):filtered.map(x=>x.row.slice(1).join('\t')).join('\n');await navigator.clipboard.writeText(text);message=selected?'선택한 기록을 복사했습니다.':'검색 결과를 복사했습니다.'}catch{message='클립보드에 복사하지 못했습니다.'}}
-  onMount(()=>{load();const t=setInterval(load,60000);return()=>clearInterval(t)});
+
+  type Snapshot = { updatedAt?: string; columns: string[]; rows: string[][]; ids: number[] };
+  type ArchiveRow = { row: string[]; id: number; sourceIndex: number };
+  type ScopeOption = { label: string; value?: string; action?: 'newer' | 'older'; disabled?: boolean };
+  type ReturnState = { query: string; scope: string; gallery: string; limit: number; selectedId: number };
+  type ContextView = { gallery: string; rows: ArchiveRow[]; targetId: number; targetPosition: number; start: number; end: number; returnState: ReturnState };
+
+  let snapshot = $state<Snapshot | null>(null);
+  let status = $state<any>(null);
+  let loading = $state(true);
+  let message = $state('');
+  let query = $state('');
+  let inputToken = $state('');
+  let gallery = $state('');
+  let scope = $state('all');
+  let limit = $state(100);
+  let selectedId = $state<number | null>(null);
+  let context = $state<ContextView | null>(null);
+  let scopeOpen = $state(false);
+  let activeOption = $state(0);
+
+  const token = $derived(page.url.searchParams.get('token') || '');
+  const allRows = $derived<ArchiveRow[]>((snapshot?.rows || []).map((row, sourceIndex) => ({ row, id: snapshot?.ids[sourceIndex] ?? sourceIndex, sourceIndex })));
+  const galleries = $derived([...new Set(allRows.map((item) => item.row[0]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' })));
+  const galleryRows = $derived(allRows.filter((item) => item.row[0] === gallery));
+  const filtered = $derived(allRows.filter(({ row }) => (!gallery || row[0] === gallery) && (!query || String(scope === 'all' ? row.slice(1).join('\t') : row[Number(scope) + 1] || '').toLowerCase().includes(query.trim().toLowerCase()))));
+  const shown = $derived(context ? context.rows.slice(context.start, context.end) : filtered.slice(0, limit));
+  const selected = $derived(shown.find((item) => item.id === selectedId));
+  const scopeLabel = $derived(context ? '불러오기' : scope === 'all' ? '전체' : snapshot?.columns[Number(scope) + 1] || '전체');
+  const scopeOptions = $derived<ScopeOption[]>(context ? [
+    { label: '최신 기록', action: 'newer', disabled: context.start === 0 },
+    { label: '오래된 기록', action: 'older', disabled: context.end >= context.rows.length }
+  ] : [
+    { label: '전체', value: 'all' },
+    ...(snapshot?.columns.slice(1).map((label, index) => ({ label, value: String(index) })) || [])
+  ]);
+  const anchor = $derived.by(() => {
+    const current = context;
+    return current ? current.rows.find((item) => item.id === current.targetId) : undefined;
+  });
+  const anchorDate = $derived.by(() => {
+    if (!context || !snapshot || !anchor) return '';
+    const dateIndex = snapshot.columns.findIndex((name) => /date|time|날짜|일시|시간/i.test(name));
+    return anchor.row[dateIndex >= 0 ? dateIndex : 1] || '날짜 미상';
+  });
+
+  async function load() {
+    loading = !snapshot;
+    message = '';
+    try {
+      const suffix = token ? '?token=' + encodeURIComponent(token) : '';
+      const [dataResponse, statusResponse] = await Promise.all([
+        fetch('/api/archive/data' + suffix, { cache: 'no-store' }),
+        fetch('/api/archive/refresh-status' + suffix, { cache: 'no-store' })
+      ]);
+      if (!dataResponse.ok) {
+        message = dataResponse.status === 401 ? '열람 토큰을 입력하거나 승인된 계정으로 로그인하세요.' : dataResponse.status === 403 ? '계정에 아카이브 열람 승인이 필요합니다.' : dataResponse.status === 429 ? '요청이 많습니다. 잠시 후 다시 시도하세요.' : dataResponse.status === 503 ? '아직 스냅샷이 없습니다. 관리자에게 초기 스냅샷 생성을 요청하세요.' : '아카이브를 불러오지 못했습니다.';
+        snapshot = null;
+        context = null;
+        return;
+      }
+      const nextSnapshot = await dataResponse.json() as Snapshot;
+      snapshot = nextSnapshot;
+      status = statusResponse.ok ? await statusResponse.json() : null;
+      limit = Math.max(100, limit);
+      if (context) {
+        const target = allRows.find((item) => item.id === context?.targetId);
+        const rows = allRows.filter((item) => item.row[0] === context?.gallery);
+        const targetPosition = rows.findIndex((item) => item.id === context?.targetId);
+        if (target && targetPosition >= 0) {
+          const before = context.targetPosition - context.start;
+          const after = context.end - context.targetPosition - 1;
+          context = { ...context, rows, targetPosition, start: Math.max(0, targetPosition - before), end: Math.min(rows.length, targetPosition + after + 1) };
+        } else context = null;
+      }
+    } catch {
+      message = '일시적인 오류가 발생했습니다. 다시 시도하세요.';
+    } finally {
+      loading = false;
+    }
+  }
+
+  function closeScopeOnOutside(event: MouseEvent) {
+    if (scopeOpen && event.target instanceof Element && !event.target.closest('.scope-picker')) scopeOpen = false;
+  }
+
+  function submitToken(event: SubmitEvent) {
+    event.preventDefault();
+    const value = inputToken.trim();
+    if (!/^[A-Za-z0-9]{1,512}$/.test(value)) {
+      message = '토큰은 영문자와 숫자만 입력할 수 있습니다.';
+      return;
+    }
+    const url = new URL(location.href);
+    url.searchParams.set('token', value);
+    location.assign(url);
+  }
+
+  async function copy() {
+    try {
+      const rows = selected ? [selected] : shown;
+      const text = rows.map((item) => item.row.slice(1).join('\t')).join('\n');
+      await navigator.clipboard.writeText(text);
+      message = selected ? '선택한 기록을 복사했습니다.' : context ? '주변 기록을 복사했습니다.' : '현재 결과를 복사했습니다.';
+    } catch {
+      message = '클립보드에 복사하지 못했습니다.';
+    }
+  }
+
+  function enterContext() {
+    if (!selected) return;
+    const targetGallery = selected.row[0];
+    const rows = allRows.filter((item) => item.row[0] === targetGallery);
+    const targetPosition = rows.findIndex((item) => item.id === selected.id);
+    if (targetPosition < 0) return;
+    context = {
+      gallery: targetGallery,
+      rows,
+      targetId: selected.id,
+      targetPosition,
+      start: Math.max(0, targetPosition - 50),
+      end: Math.min(rows.length, targetPosition + 51),
+      returnState: { query, scope, gallery, limit, selectedId: selected.id }
+    };
+    gallery = targetGallery;
+    scopeOpen = false;
+    document.getElementById('scope-toggle')?.focus();
+  }
+
+  function leaveContext() {
+    if (!context) return;
+    const previous = context.returnState;
+    context = null;
+    query = previous.query;
+    scope = previous.scope;
+    gallery = previous.gallery;
+    limit = previous.limit;
+    selectedId = previous.selectedId;
+  }
+
+  function chooseScope(option: ScopeOption) {
+    if (option.disabled) return;
+    if ('action' in option && context) {
+      if (option.action === 'newer') context = { ...context, start: Math.max(0, context.start - 50) };
+      if (option.action === 'older') context = { ...context, end: Math.min(context.rows.length, context.end + 50) };
+    } else if (option.value !== undefined) {
+      scope = option.value;
+      limit = 100;
+    }
+    scopeOpen = false;
+  }
+
+  function handleScopeKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      if (scopeOpen) { scopeOpen = false; document.getElementById('scope-toggle')?.focus(); }
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!scopeOpen) { scopeOpen = true; activeOption = 0; }
+      activeOption = (activeOption + (event.key === 'ArrowDown' ? 1 : scopeOptions.length - 1)) % scopeOptions.length;
+      requestAnimationFrame(() => document.getElementById('scope-option-' + activeOption)?.focus());
+    }
+  }
+
+  function selectGallery(value: string) {
+    gallery = value;
+    selectedId = null;
+    limit = 100;
+  }
+
+  onMount(() => {
+    void load();
+    const timer = setInterval(() => void load(), 60000);
+    return () => clearInterval(timer);
+  });
 </script>
-<svelte:head><title>차단 기록 아카이브 | Nahida</title><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/></svelte:head>
-<section class="archive"><div class="top"><div><p class="eyebrow">ARCHIVE</p><h1>차단 기록 아카이브</h1></div></div>
-{#if loading}<p>기록을 불러오는 중…</p>{:else if !snapshot}<div class="notice"><p>{message}</p><form onsubmit={submitToken}><label>열람 토큰<input bind:value={inputToken} autocomplete="off"/></label><button>토큰으로 열기</button></form><p><a href={'/login?returnTo='+encodeURIComponent(page.url.pathname+page.url.search)}>로그인</a> · <button class="text-button" onclick={load}>다시 시도</button></p></div>{:else}
-<p class="muted">마지막 데이터 갱신: {snapshot.updatedAt?new Date(snapshot.updatedAt).toLocaleString('ko-KR'):'기록 없음'} · {filtered.length.toLocaleString()}건 표시 대상</p>
-<div class="search"><select bind:value={scope} aria-label="검색 범위"><option value="all">전체 열</option>{#each snapshot.columns.slice(1) as column,i}<option value={String(i)}>{column}</option>{/each}</select><input bind:value={query} placeholder="검색..." aria-label="기록 검색"/><button class="secondary" onclick={copy}>{selected?'선택 복사':'전체 복사'}</button>{#if selected&&!contextOpen}<button class="secondary" onclick={()=>{const targetGallery=selected.row[0];const list=(snapshot?.rows||[]).map((row,i)=>({row,id:snapshot?.ids[i]??i})).filter(x=>x.row[0]===targetGallery);gallery=targetGallery;contextStart=Math.max(0,list.findIndex(x=>x.id===selected.id)-50);contextOpen=true}}>이 시점 보기</button>{/if}</div>
-<div class="tabs" role="tablist" aria-label="갤러리"><button class:active={!gallery} role="tab" aria-selected={!gallery} onclick={()=>{gallery='';selectedId=null;limit=100}}>전체</button>{#each galleries as name}<button class:active={gallery===name} role="tab" aria-selected={gallery===name} onclick={()=>{gallery=name;selectedId=null;limit=100;contextOpen=false}}>{name}</button>{/each}</div>
-{#if status}<div class="status" data-state={status.state}>{status.message||`최근 갱신 상태: ${status.state||'기록 없음'}`}{#if status.startedAt} · {new Date(status.startedAt).toLocaleString('ko-KR')}{/if}</div>{/if}
-{#if contextOpen}<div class="context"><span>{gallery} · 선택 기록 주변 {contextRows.length}건</span><button class="secondary" onclick={()=>contextStart=Math.max(0,contextStart-50)} disabled={contextStart===0}>최신 기록</button><button class="secondary" onclick={()=>contextStart=Math.min(Math.max(0,galleryRows.length-1),contextStart+50)} disabled={contextStart+101>=galleryRows.length}>오래된 기록</button><button class="text-button" onclick={()=>contextOpen=false}>검색으로 돌아가기</button></div>{/if}
-<div class="table-wrap"><table><thead><tr>{#each snapshot.columns.slice(1) as col}<th>{col}</th>{/each}</tr></thead><tbody>{#each shown as item}<tr class:selected={selectedId===item.id} aria-selected={selectedId===item.id} onclick={()=>selectedId=selectedId===item.id?null:item.id} onkeydown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectedId=selectedId===item.id?null:item.id}}} tabindex="0">{#each item.row.slice(1) as cell}<td title={cell}><span>{cell}</span></td>{/each}</tr>{/each}</tbody></table></div>
-{#if !contextOpen&&limit<filtered.length}<button class="secondary more" onclick={()=>limit+=100}>더 보기 ({Math.min(limit,filtered.length).toLocaleString()}/{filtered.length.toLocaleString()})</button>{/if}<p class="muted">{contextOpen?`${contextRows.length}건의 주변 기록`: `${Math.min(limit,filtered.length).toLocaleString()}건 중 ${filtered.length.toLocaleString()}건`} · 60초마다 갱신 상태를 확인합니다.</p>
-{/if}{#if message&&snapshot}<p role="status">{message}</p>{/if}</section>
+
+<svelte:head>
+  <title>차단 기록 아카이브 | Nahida</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="referrer" content="no-referrer" />
+</svelte:head>
+<svelte:window onclick={closeScopeOnOutside} />
+
+<section class="archive">
+  <div class="archive-heading">
+    <div><p class="eyebrow">ARCHIVE</p><h1>차단 기록 아카이브</h1></div>
+    {#if snapshot}<span class="updated">갱신 {snapshot.updatedAt ? new Date(snapshot.updatedAt).toLocaleString('ko-KR') : '기록 없음'}</span>{/if}
+  </div>
+
+  {#if loading}
+    <div class="loading-state" role="status"><span class="spinner"></span>기록을 불러오는 중…</div>
+  {:else if !snapshot}
+    <div class="access-panel"><div class="lock-icon" aria-hidden="true">⌑</div><h2>아카이브 열기</h2><p>{message}</p>
+      <form onsubmit={submitToken}><label for="archive-token">열람 토큰</label><input id="archive-token" bind:value={inputToken} autocomplete="off" spellcheck="false"/><button>토큰으로 열기</button></form>
+      <p class="access-login"><a href={'/login?returnTo=' + encodeURIComponent(page.url.pathname + page.url.search)}>로그인</a><span aria-hidden="true">·</span><button class="text-button" onclick={load}>다시 시도</button></p>
+    </div>
+  {:else}
+    <p class="result-count">{(context ? context.rows.length : filtered.length).toLocaleString()}건 · 목록은 60초마다 갱신됩니다.</p>
+    <div class="search" class:context-mode={context} role="group" aria-label="아카이브 검색 및 보기">
+      <div class="scope-picker">
+        <button id="scope-toggle" class="scope-toggle" type="button" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded={scopeOpen} onclick={() => { scopeOpen = !scopeOpen; activeOption = 0; }} onkeydown={handleScopeKeydown}>
+          <span>{scopeLabel}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        {#if scopeOpen}
+          <div class="scope-menu" role="listbox" tabindex="-1" aria-label={context ? '주변 기록 이동' : '검색 범위'} onkeydown={handleScopeKeydown}>
+            {#each scopeOptions as option, i}
+              <button id={'scope-option-' + i} class="scope-option" class:selected-option={i === activeOption} role="option" aria-selected={'value' in option ? option.value === scope : false} aria-disabled={option.disabled || undefined} disabled={option.disabled} onclick={() => chooseScope(option)}>{option.label}{'value' in option && option.value === scope ? ' ✓' : ''}</button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+      {#if context}
+        <div class="search-context"><strong>{context.gallery} · {anchorDate}</strong><span>선택한 기록 기준 앞뒤 기록을 살펴봅니다.</span></div>
+      {:else}
+        <input class="archive-query" bind:value={query} placeholder="기록 검색…" aria-label="기록 검색" />
+      {/if}
+      <button class="secondary copy-button" onclick={copy}>{selected ? '선택 복사' : context ? '주변 복사' : '결과 복사'}</button>
+      {#if selected && !context}<button class="secondary context-open" onclick={enterContext}>이 시점 보기</button>{/if}
+      {#if context}<button class="secondary context-back" onclick={leaveContext}>검색으로 돌아가기</button>{/if}
+    </div>
+
+    <div class="gallery-tabs" role="tablist" aria-label="갤러리" inert={!!context}>
+      <button class:active={!gallery} role="tab" aria-selected={!gallery} onclick={() => selectGallery('')}>전체</button>
+      {#each galleries as name}<button class:active={gallery === name} role="tab" aria-selected={gallery === name} onclick={() => selectGallery(name)}>{name}</button>{/each}
+    </div>
+
+    {#if status}<div class="status" data-state={status.state}><span class="status-dot"></span>{status.message || `최근 갱신 상태: ${status.state || '기록 없음'}`}{#if status.startedAt}<span class="status-time">{new Date(status.startedAt).toLocaleString('ko-KR')}</span>{/if}</div>{/if}
+    {#if context}<div class="context-summary"><span>선택 기록을 기준으로 {shown.length}건 표시</span><span>주변 기록 탐색은 검색 조건과 별도로 동작합니다.</span></div>{/if}
+
+    <div class="table-wrap" class:context-table={context}>
+      <table><thead><tr>{#each snapshot.columns.slice(1) as column}<th>{column}</th>{/each}</tr></thead>
+        <tbody>
+          {#each shown as item (item.id)}
+            <tr class:selected={selectedId === item.id} class:time-anchor={context?.targetId === item.id} aria-selected={selectedId === item.id} onclick={() => selectedId = selectedId === item.id ? null : item.id} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectedId = selectedId === item.id ? null : item.id; } }} tabindex="0">
+              {#each item.row.slice(1) as cell}<td title={cell}><span>{cell}</span></td>{/each}
+            </tr>
+          {:else}
+            <tr><td class="empty-row" colspan={Math.max(1, snapshot.columns.length - 1)}>조건에 맞는 기록이 없습니다.</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+    {#if !context && limit < filtered.length}<button class="secondary more" onclick={() => limit += 100}>더 보기 <span>({Math.min(limit, filtered.length).toLocaleString()} / {filtered.length.toLocaleString()})</span></button>{/if}
+    {#if message}<p class="inline-message" role="status">{message}</p>{/if}
+  {/if}
+</section>
+
 <style>
-  .archive{--surface:#fff;--text:#252631;--muted:#686a7a;--border:#e1e2ea;--hover:#f2f3f8;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;transition:background .2s,color .2s}
-  :global(html[data-theme="dark"]) .archive{--surface:#161b22;--text:#e6edf3;--muted:#9198a1;--border:#30363d;--hover:#21262d}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:16px}.top h1{font-size:clamp(27px,4vw,38px)}.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0}.search{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 0;background:var(--surface);border-bottom:1px solid var(--border)}input,select{min-width:0;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font:inherit}select{max-width:210px}input{flex:1}.tabs{display:flex;gap:4px;overflow-x:auto;margin:12px 0;border-bottom:1px solid var(--border)}.tabs button{flex:none;background:transparent;color:var(--muted)}.tabs button.active{color:#5b52cf;border-bottom:2px solid #5b52cf}.status,.context,.notice{margin:12px 0;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--hover);color:var(--muted);font-size:13px}.status[data-state="failed"]{border-left:3px solid #cf222e}.status[data-state="running"],.status[data-state="queued"]{border-left:3px solid #5b52cf}.context{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.context span{flex:1}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:8px}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--border);vertical-align:top}th{position:sticky;top:57px;background:var(--hover);white-space:nowrap;z-index:1}td span{display:-webkit-box;-webkit-box-orient:vertical;line-clamp:2;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.45}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:var(--hover)}.more{display:block;margin:14px auto}.text-button{padding:0;background:transparent;color:inherit}.notice form{margin:14px 0}.notice label{display:grid;gap:6px;margin-bottom:10px}@media(max-width:650px){.archive{padding:14px}.top{align-items:flex-start}.top h1{font-size:28px}.search{flex-wrap:wrap}.search input{order:2;flex-basis:100%}select{max-width:145px}.context span{flex-basis:100%}th{top:105px}}
+  .archive { --archive-surface: var(--canvas); --archive-hover: var(--surface-hover); --archive-border: var(--border); min-width: 0; }
+  .archive-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border-muted); }
+  .archive-heading h1 { margin-bottom: 0; font-size: clamp(27px, 3.6vw, 36px); }
+  .updated, .result-count { color: var(--text-muted); font-size: 13px; }
+  .result-count { margin: 14px 0 10px; }
+  .search { position: sticky; z-index: 10; top: 64px; display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); background: var(--canvas); }
+  .scope-picker { position: relative; flex: 0 0 132px; }
+  .scope-toggle { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; }
+  .scope-toggle svg { color: var(--text-muted); }
+  .scope-menu { position: absolute; z-index: 30; top: calc(100% + 5px); left: 0; display: grid; width: max(100%, 190px); max-height: min(320px, 60vh); gap: 2px; overflow-y: auto; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+  .scope-option { min-height: 35px; padding: 7px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--text); text-align: left; font-weight: 450; }
+  .scope-option:hover, .scope-option.selected-option { background: var(--surface-hover); }
+  .scope-option[aria-disabled="true"] { color: var(--text-muted); opacity: .5; }
+  .archive-query { flex: 1; }
+  .search-context { display: grid; min-width: 0; flex: 1; gap: 3px; line-height: 1.35; }
+  .search-context strong, .search-context span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .search-context span { color: var(--text-muted); font-size: 12px; }
+  .copy-button, .context-open, .context-back { flex: 0 0 auto; white-space: nowrap; }
+  .context-back { display: none; }
+  .context-mode .context-open { display: none; }
+  .context-mode .context-back { display: inline-flex; align-items: center; }
+  .gallery-tabs { display: flex; gap: 4px; overflow-x: auto; margin: 8px 0 14px; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
+  .gallery-tabs button { flex: 0 0 auto; min-height: 42px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-muted); font-weight: 500; }
+  .gallery-tabs button:hover { background: var(--surface-hover); }
+  .gallery-tabs button.active { border-bottom-color: #fd8c73; color: var(--text); font-weight: 650; }
+  .gallery-tabs[inert] { opacity: .48; }
+  .status { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: 13px; }
+  .status-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--text-muted); }
+  .status[data-state="failed"] .status-dot { background: var(--danger); }
+  .status[data-state="running"] .status-dot, .status[data-state="queued"] .status-dot { background: var(--accent); }
+  .status[data-state="completed"] .status-dot { background: var(--success); }
+  .status-time { margin-left: auto; white-space: nowrap; }
+  .context-summary { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; color: var(--text-muted); font-size: 13px; }
+  .table-wrap { overflow: auto; border-radius: 8px; }
+  table { min-width: 720px; table-layout: fixed; }
+  th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
+  td { overflow: hidden; }
+  td span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--surface-hover); }
+  tbody tr.selected { background: var(--accent-subtle); }
+  tbody tr.time-anchor { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .empty-row { padding: 40px 16px; color: var(--text-muted); text-align: center; }
+  .more { display: flex; min-width: 180px; justify-content: center; gap: 6px; margin: 16px auto; }
+  .more span { color: var(--text-muted); font-weight: 400; }
+  .inline-message { color: var(--text-muted); font-size: 13px; }
+  .loading-state { display: flex; min-height: 220px; align-items: center; justify-content: center; gap: 11px; color: var(--text-muted); }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .access-panel { max-width: 480px; margin: 46px auto; padding: 28px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); text-align: center; }
+  .lock-icon { display: grid; width: 42px; height: 42px; margin: 0 auto 16px; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--text-muted); font-size: 24px; }
+  .access-panel h2 { margin: 0 0 8px; }
+  .access-panel > p { color: var(--text-muted); font-size: 14px; }
+  .access-panel form { display: grid; gap: 10px; margin-top: 22px; text-align: left; }
+  .access-panel form label { margin: 0; font-size: 14px; font-weight: 600; }
+  .access-login { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0; }
+  .access-login .text-button { min-height: auto; }
+  @media (max-width: 720px) {
+    .archive-heading { align-items: start; flex-direction: column; gap: 8px; }
+    .search { top: 58px; flex-wrap: wrap; gap: 7px; }
+    .scope-picker { flex-basis: 112px; }
+    .search-context { order: 2; flex: 1 0 100%; padding: 5px 2px 2px; }
+    .archive-query { order: 2; flex: 1 0 100%; }
+    .copy-button { margin-left: auto; }
+    .context-summary { align-items: start; flex-direction: column; gap: 2px; }
+    .status { align-items: start; flex-wrap: wrap; }
+    .status-time { width: 100%; margin-left: 16px; }
+    .access-panel { margin: 28px auto; padding: 22px; }
+  }
 </style>
