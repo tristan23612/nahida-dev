@@ -45,7 +45,7 @@
 </svelte:head>
 
 <header class="site-header">
-  <a class="brand" href="/" aria-label="Nahida 홈"><span class="brand-mark"><img class="brand-logo" src="/brand/logo.png" alt="" /></span><span>Nahida</span></a>
+  <a class="brand" href="/" aria-label="Nahida 홈"><span class="brand-mark"><img class="brand-logo" src="/brand/logo.jpg" alt="" /></span><span>Nahida</span></a>
   <nav class:mobile-open={menuOpen} aria-label="주요 메뉴">
     {#each links as link}
       <a class:active={page.url.pathname.startsWith(link.href)} href={link.href} onclick={() => menuOpen = false}>{link.label}</a>
