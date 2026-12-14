@@ -21,6 +21,8 @@
   let context = $state<ContextView | null>(null);
   let scopeOpen = $state(false);
   let activeOption = $state(0);
+  const columnRatios = [1, 2, 4, 4, 1, 4, 2];
+  const totalColumnRatio = columnRatios.reduce((sum, ratio) => sum + ratio, 0);
 
   const token = $derived(page.url.searchParams.get('token') || '');
   const allRows = $derived<ArchiveRow[]>((snapshot?.rows || []).map((row, sourceIndex) => ({ row, id: snapshot?.ids[sourceIndex] ?? sourceIndex, sourceIndex })));
@@ -237,7 +239,7 @@
     {#if context}<div class="context-summary"><span>선택 기록을 기준으로 {shown.length}건 표시</span><span>주변 기록 탐색은 검색 조건과 별도로 동작합니다.</span></div>{/if}
 
     <div class="table-wrap" class:context-table={context}>
-      <table><thead><tr>{#each snapshot.columns.slice(1) as column}<th>{column}</th>{/each}</tr></thead>
+      <table><colgroup>{#each snapshot.columns.slice(1) as _, index}<col style={`width: ${(columnRatios[index] ?? 1) / totalColumnRatio * 100}%`}/>{/each}</colgroup><thead><tr>{#each snapshot.columns.slice(1) as column}<th>{column}</th>{/each}</tr></thead>
         <tbody>
           {#each shown as item (item.id)}
             <tr class:selected={selectedId === item.id} class:time-anchor={context?.targetId === item.id} aria-selected={selectedId === item.id} onclick={() => selectedId = selectedId === item.id ? null : item.id} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectedId = selectedId === item.id ? null : item.id; } }} tabindex="0">
@@ -292,7 +294,7 @@
   table { min-width: 720px; table-layout: fixed; }
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
   td { overflow: hidden; }
-  td span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; }
+  td span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; }
   tbody tr { cursor: pointer; transition: background-color .16s ease, outline-color .16s ease; }
   tbody tr:hover { background: var(--surface-hover); }
   tbody tr.selected { background: var(--accent-subtle); }
