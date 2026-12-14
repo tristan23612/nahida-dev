@@ -64,6 +64,9 @@
       }
       const nextSnapshot = await dataResponse.json() as Snapshot;
       snapshot = nextSnapshot;
+      const nextGalleries = [...new Set(nextSnapshot.rows.map((row) => row[0]).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }));
+      if (!gallery || !nextGalleries.includes(gallery)) gallery = nextGalleries[0] || '';
       status = statusResponse.ok ? await statusResponse.json() : null;
       limit = Math.max(100, limit);
       if (context) {
@@ -215,17 +218,18 @@
         {/if}
       </div>
       {#if context}
-        <div class="search-context"><strong>{context.gallery} · {anchorDate}</strong><span>선택한 기록 기준 앞뒤 기록을 살펴봅니다.</span></div>
+        <div class="search-context"><strong>{context.gallery} · {anchorDate}</strong><span>선택 기록 기준 주변 기록</span></div>
       {:else}
         <input class="archive-query" bind:value={query} placeholder="기록 검색…" aria-label="기록 검색" />
       {/if}
-      <button class="secondary copy-button" onclick={copy}>{selected ? '선택 복사' : context ? '주변 복사' : '결과 복사'}</button>
-      {#if selected && !context}<button class="secondary context-open" onclick={enterContext}>이 시점 보기</button>{/if}
-      {#if context}<button class="secondary context-back" onclick={leaveContext}>검색으로 돌아가기</button>{/if}
+      <div class="search-actions">
+        <button class="secondary copy-button" onclick={copy}>{selected ? '선택 복사' : context ? '주변 복사' : '결과 복사'}</button>
+        {#if !context}<button class="secondary context-open" disabled={!selected} onclick={enterContext}>이 시점 보기</button>{/if}
+        {#if context}<button class="secondary context-back" onclick={leaveContext}>검색으로 돌아가기</button>{/if}
+      </div>
     </div>
 
     <div class="gallery-tabs" role="tablist" aria-label="갤러리" inert={!!context}>
-      <button class:active={!gallery} role="tab" aria-selected={!gallery} onclick={() => selectGallery('')}>전체</button>
       {#each galleries as name}<button class:active={gallery === name} role="tab" aria-selected={gallery === name} onclick={() => selectGallery(name)}>{name}</button>{/each}
     </div>
 
@@ -256,24 +260,24 @@
   .archive-heading h1 { margin-bottom: 0; font-size: clamp(27px, 3.6vw, 36px); }
   .updated, .result-count { color: var(--text-muted); font-size: 13px; }
   .result-count { margin: 14px 0 10px; }
-  .search { position: sticky; z-index: 10; top: 64px; display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); background: var(--canvas); }
-  .scope-picker { position: relative; flex: 0 0 132px; }
-  .scope-toggle { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; }
+  .search { position: sticky; z-index: 10; top: 64px; display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; grid-template-areas: "scope query actions"; min-height: 56px; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); background: var(--canvas); }
+  .scope-picker { position: relative; grid-area: scope; width: 132px; }
+  .scope-toggle { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; }
+  .scope-toggle span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scope-toggle svg { color: var(--text-muted); }
-  .scope-menu { position: absolute; z-index: 30; top: calc(100% + 5px); left: 0; display: grid; width: max(100%, 190px); max-height: min(320px, 60vh); gap: 2px; overflow-y: auto; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
-  .scope-option { min-height: 35px; padding: 7px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--text); text-align: left; font-weight: 450; }
+  .scope-menu { position: absolute; z-index: 30; top: calc(100% + 5px); left: 0; display: grid; width: 100%; max-height: min(320px, 60vh); gap: 2px; overflow-x: hidden; overflow-y: auto; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); transform-origin: top left; animation: scope-menu-in 140ms ease-out both; }
+  .scope-option { min-width: 0; min-height: 35px; overflow: hidden; padding: 7px 6px; border: 0; border-radius: 5px; background: transparent; color: var(--text); text-align: left; text-overflow: ellipsis; white-space: nowrap; font-weight: 450; }
   .scope-option:hover, .scope-option.selected-option { background: var(--surface-hover); }
   .scope-option[aria-disabled="true"] { color: var(--text-muted); opacity: .5; }
-  .archive-query { flex: 1; }
-  .search-context { display: grid; min-width: 0; flex: 1; gap: 3px; line-height: 1.35; }
+  .archive-query, .search-context { grid-area: query; width: 100%; min-width: 0; height: 38px; }
+  .search-context { display: grid; align-content: center; gap: 1px; line-height: 1.2; animation: search-mode-in 150ms ease-out both; }
   .search-context strong, .search-context span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .search-context span { color: var(--text-muted); font-size: 12px; }
+  .search-actions { grid-area: actions; display: flex; align-items: center; gap: 8px; }
   .copy-button, .context-open, .context-back { flex: 0 0 auto; white-space: nowrap; }
-  .context-back { display: none; }
-  .context-mode .context-open { display: none; }
-  .context-mode .context-back { display: inline-flex; align-items: center; }
+  .context-open, .context-back { width: 150px; }
   .gallery-tabs { display: flex; gap: 4px; overflow-x: auto; margin: 8px 0 14px; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
-  .gallery-tabs button { flex: 0 0 auto; min-height: 42px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-muted); font-weight: 500; }
+  .gallery-tabs button { flex: 0 0 auto; min-height: 42px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-muted); font-weight: 500; transition: color .16s ease, background-color .16s ease, border-color .16s ease; }
   .gallery-tabs button:hover { background: var(--surface-hover); }
   .gallery-tabs button.active { border-bottom-color: #fd8c73; color: var(--text); font-weight: 650; }
   .gallery-tabs[inert] { opacity: .48; }
@@ -289,10 +293,10 @@
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
   td { overflow: hidden; }
   td span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; }
-  tbody tr { cursor: pointer; }
+  tbody tr { cursor: pointer; transition: background-color .16s ease, outline-color .16s ease; }
   tbody tr:hover { background: var(--surface-hover); }
   tbody tr.selected { background: var(--accent-subtle); }
-  tbody tr.time-anchor { outline: 2px solid var(--accent); outline-offset: -2px; }
+  tbody tr.time-anchor { outline: 2px solid var(--accent); outline-offset: -2px; animation: anchor-in 220ms ease-out both; }
   .empty-row { padding: 40px 16px; color: var(--text-muted); text-align: center; }
   .more { display: flex; min-width: 180px; justify-content: center; gap: 6px; margin: 16px auto; }
   .more span { color: var(--text-muted); font-weight: 400; }
@@ -308,16 +312,27 @@
   .access-panel form label { margin: 0; font-size: 14px; font-weight: 600; }
   .access-login { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0; }
   .access-login .text-button { min-height: auto; }
+  @keyframes scope-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes search-mode-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes anchor-in { from { outline-color: transparent; } to { outline-color: var(--accent); } }
   @media (max-width: 720px) {
     .archive-heading { align-items: start; flex-direction: column; gap: 8px; }
-    .search { top: 58px; flex-wrap: wrap; gap: 7px; }
-    .scope-picker { flex-basis: 112px; }
-    .search-context { order: 2; flex: 1 0 100%; padding: 5px 2px 2px; }
-    .archive-query { order: 2; flex: 1 0 100%; }
-    .copy-button { margin-left: auto; }
+    .search { top: 58px; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "scope actions" "query query"; row-gap: 7px; }
+    .scope-picker { width: 92px; }
+    .search-actions { justify-content: flex-end; gap: 4px; }
+    .copy-button { width: 68px; padding: 6px 4px; font-size: 12px; }
+    .context-open, .context-back { width: 120px; padding: 6px 4px; font-size: 12px; }
+    .search-context { padding: 0 2px; }
     .context-summary { align-items: start; flex-direction: column; gap: 2px; }
     .status { align-items: start; flex-wrap: wrap; }
     .status-time { width: 100%; margin-left: 16px; }
     .access-panel { margin: 28px auto; padding: 22px; }
+  }
+  @media (max-width: 380px) {
+    .search { grid-template-columns: 80px minmax(0, 1fr); }
+    .scope-picker { width: 80px; }
+    .search-actions { gap: 4px; }
+    .copy-button { width: 62px; font-size: 11px; }
+    .context-open, .context-back { width: 108px; padding-inline: 2px; font-size: 11px; }
   }
 </style>
