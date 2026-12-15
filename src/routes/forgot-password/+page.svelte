@@ -6,7 +6,7 @@ import type { PageProps } from './$types';
 let { data }: PageProps = $props();
 let email=$state('');let message=$state('');let busy=$state(false);let token=$state('');let widget:HTMLDivElement;
 onMount(() => { void setup(); });
-async function setup(){if(!data.siteKey){message='Turnstile 공개 키 설정이 필요합니다.';return}try{await renderTurnstile(widget,{sitekey:data.siteKey,size:matchMedia('(max-width: 720px)').matches?'normal':'flexible',callback:(v:string)=>token=v,'expired-callback':()=>token=''})}catch{message='Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'}}
+async function setup(){if(!data.siteKey){message='Turnstile 공개 키 설정이 필요합니다.';return}try{await renderTurnstile(widget,{sitekey:data.siteKey,size:'normal',callback:(v:string)=>token=v,'expired-callback':()=>token=''})}catch{message='Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'}}
 async function submit(){busy=true;try{const r=await authClient.requestPasswordReset({email,redirectTo:'/reset-password',fetchOptions:{headers:{'x-captcha-response':token}}});if(r.error)throw new Error(r.error.message);message='계정이 존재하면 비밀번호 재설정 메일을 보냈습니다.'}catch(e){message=e instanceof Error?e.message:'요청에 실패했습니다.'}finally{busy=false}}
 </script>
 <svelte:head><title>비밀번호 재설정 | Nahida</title></svelte:head>
