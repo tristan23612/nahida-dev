@@ -71,7 +71,7 @@
   <meta name="twitter:description" content="필요한 기능을 한곳에서 이용할 수 있는 개인 서비스 허브입니다." />
   <meta name="twitter:image" content={page.url.origin + '/brand/logo.png'} />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard-gov@1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css" />
 </svelte:head>
 
 <header class="site-header">
