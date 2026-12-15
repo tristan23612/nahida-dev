@@ -75,10 +75,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .header-actions { display: flex; justify-self: end; align-items: center; gap: 10px; }
 .login, .icon-button, .menu-toggle { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font: inherit; font-size: 24px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .icon-button { width: 36px; padding: 0; }
+.header-actions > .icon-button, .header-actions > .menu-toggle { width: 36px; height: 36px; min-width: 36px; min-height: 36px; flex: 0 0 36px; padding: 0; }
 .login:hover, .icon-button:hover, .menu-toggle:hover { background: var(--surface-hover); }
 .menu-toggle { display: none; }
 .account-menu-wrap { position: relative; }
-.account-menu-toggle { width: 38px; height: 38px; }
+.account-menu-toggle { width: 36px; height: 36px; }
 .account-popover { position: absolute; z-index: 40; top: calc(100% + 10px); right: 0; width: min(280px, calc(100vw - 24px)); overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); animation: account-popover-in .16s ease-out both; transform-origin: top right; }
 .account-identity { display: grid; gap: 4px; padding: 14px 16px; border-bottom: 1px solid var(--border-muted); }
 .account-identity strong { overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
@@ -107,8 +108,9 @@ p { line-height: 1.65; }
 .card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
 .card span:first-child { font-size: 18px; font-weight: 650; }
 .card span:last-child, .muted { color: var(--text-muted); }
-.notice { margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-subtle); }
+.notice { margin: 20px 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-subtle); overflow-wrap: anywhere; }
 .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.page-heading > div, .panel-heading > div { min-width: 0; }
 .page-heading h1 { margin-bottom: 8px; }
 .page-description { max-width: 680px; margin: 0; color: var(--text-muted); }
 .content-stack { display: grid; gap: 16px; }
@@ -123,7 +125,7 @@ p { line-height: 1.65; }
 .list-title { display: block; overflow-wrap: anywhere; font-weight: 600; }
 .list-meta { display: block; margin-top: 4px; color: var(--text-muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .empty-state { margin: 0; padding: 22px 14px; border: 1px dashed var(--border); border-radius: 7px; color: var(--text-muted); text-align: center; }
-.feedback { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-subtle); }
+.feedback { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-subtle); overflow-wrap: anywhere; }
 .feedback[data-kind="success"] { border-color: color-mix(in srgb, var(--success) 40%, var(--border)); color: var(--success); }
 .feedback[data-kind="error"] { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); color: var(--danger); }
 .status-badge { display: inline-flex; align-items: center; gap: 7px; width: max-content; padding: 4px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-subtle); color: var(--text-muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
@@ -181,5 +183,11 @@ tr:last-child td { border-bottom: 0; }
   .list-row .row-actions { align-self: center; }
   .auth-card { padding: 20px; }
   .auth-card > button { width: 100%; margin-top: 8px; }
+}
+@media (max-width: 380px) {
+  .site-header { padding-inline: 10px; }
+  .brand { gap: 4px; }
+  .header-actions { gap: 4px; }
+  .auth-card { width: calc(100% + 28px); margin-right: -14px; margin-left: -14px; padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }

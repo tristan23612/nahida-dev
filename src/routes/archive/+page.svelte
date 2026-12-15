@@ -329,7 +329,7 @@
     .search-context { padding: 0 2px; }
     .context-summary { align-items: start; flex-direction: column; gap: 2px; }
     .status { align-items: start; flex-wrap: wrap; }
-    .status-time { width: 100%; margin-left: 16px; }
+    .status-time { width: calc(100% - 16px); min-width: 0; margin-left: 16px; white-space: normal; overflow-wrap: anywhere; }
     .access-panel { margin: 28px auto; padding: 22px; }
   }
   @media (max-width: 380px) {

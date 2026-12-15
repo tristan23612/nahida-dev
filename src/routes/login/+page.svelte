@@ -86,5 +86,8 @@ async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOp
     .auth-divider { margin: 14px 0 12px; }
     .login-footer { margin-top: 18px; padding-top: 16px; }
   }
+  @media (max-width: 380px) {
+    .login-card { width: calc(100% + 28px); margin-right: -14px; margin-left: -14px; padding-inline: 8px; }
+  }
 </style>
 

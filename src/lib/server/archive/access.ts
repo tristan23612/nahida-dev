@@ -4,18 +4,17 @@ import type { RequestEvent } from '@sveltejs/kit';
 import { readArchiveRefreshStatus, readArchiveSnapshot } from './snapshot';
 
 const encoder = new TextEncoder();
-async function digestToken(token: string, salt: string) {
-  const key = await crypto.subtle.importKey('raw', encoder.encode(token), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: encoder.encode(salt), iterations: 120000 }, key, 256);
-  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
 async function validShareToken(token: string) {
   if (!token || !/^[A-Za-z0-9]{1,512}$/.test(token)) return false;
   const setting = await env.DB.prepare("SELECT value FROM app_settings WHERE key='archive_token_hash'").first<{value:string}>();
   if (!setting) return false;
-  const [salt, expected] = setting.value.split(':');
-  if (!salt || !expected) return false;
-  const actual = await digestToken(token, salt);
+  const parts = setting.value.split(':');
+  if (parts.length !== 3 || parts[0] !== 'hmac-v1') return false;
+  const [, salt, expected] = parts;
+  if (!salt || !expected || !env.AUTH_SECRET) return false;
+  const key = await crypto.subtle.importKey('raw', encoder.encode(env.AUTH_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(`${salt}:${token}`));
+  const actual = [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, '0')).join('');
   if (actual.length !== expected.length) return false;
   let mismatch = 0;
   for (let i = 0; i < actual.length; i++) mismatch |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
@@ -38,8 +37,8 @@ export async function authorizeArchive(event: RequestEvent) {
   error(401, '로그인 또는 유효한 열람 토큰이 필요합니다.');
 }
 export async function getArchiveData(event: RequestEvent) {
-  await authorizeArchive(event); await withinLimit(event); return readArchiveSnapshot();
+  await withinLimit(event); await authorizeArchive(event); return readArchiveSnapshot();
 }
 export async function getArchiveStatus(event: RequestEvent) {
-  await authorizeArchive(event); await withinLimit(event); return readArchiveRefreshStatus();
+  await withinLimit(event); await authorizeArchive(event); return readArchiveRefreshStatus();
 }
