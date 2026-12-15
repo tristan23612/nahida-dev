@@ -1,10 +1,11 @@
 # Nahida
 
-개인 서비스 허브입니다. SvelteKit 3, Svelte 5, TypeScript, Better Auth, Cloudflare Workers를 사용합니다. 웹 화면과 `/api/*` 엔드포인트는 `nahida-dev` Worker에 배포하고, 정기 아카이브 수집은 `nahida-archive-cron` Worker가 처리합니다.
+Tristan의 개인 공간에 오신 것을 환영합니다.
+SvelteKit 3, Svelte 5, TypeScript, Better Auth, Cloudflare Workers를 사용합니다. 웹 화면과 `/api/*` 엔드포인트는 `nahida-dev` Worker에 배포하고, 정기 아카이브 수집은 `nahida-archive-cron` Worker가 처리합니다.
 
 ## 페이지
 
-- `/`: 서비스 허브
+- `/`: 홈
 - `/archive`: 차단 기록, 갤러리별 보기, 열별 검색, 복사 및 기록 탐색
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`: 이메일·비밀번호, GitHub, 패스키 인증
 - `/account`: 패스키, 로그인 기기, 계정 삭제

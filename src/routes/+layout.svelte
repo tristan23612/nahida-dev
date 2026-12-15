@@ -53,29 +53,29 @@
 </script>
 
 <svelte:head>
-  <title>Nahida</title>
-  <meta name="description" content="개인 서비스 허브" />
+  <title>Nahida Dev</title>
+  <meta name="description" content="Tristan의 개인 공간에 오신 것을 환영합니다." />
   <link rel="icon" type="image/jpeg" href="/brand/logo.png" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Nahida" />
-  <meta property="og:title" content="Nahida" />
-  <meta property="og:description" content="필요한 기능을 한곳에서 이용할 수 있는 개인 서비스 허브입니다." />
+  <meta property="og:site_name" content="Nahida Dev" />
+  <meta property="og:title" content="Nahida Dev" />
+  <meta property="og:description" content="Tristan의 개인 공간에 오신 것을 환영합니다." />
   <meta property="og:url" content={page.url.origin + page.url.pathname} />
   <meta property="og:image" content={page.url.origin + '/brand/logo.png'} />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1382" />
   <meta property="og:image:height" content="1221" />
-  <meta property="og:image:alt" content="Nahida 일러스트" />
+  <meta property="og:image:alt" content="Nahida Dev 일러스트" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Nahida" />
-  <meta name="twitter:description" content="필요한 기능을 한곳에서 이용할 수 있는 개인 서비스 허브입니다." />
+  <meta name="twitter:title" content="Nahida Dev" />
+  <meta name="twitter:description" content="Tristan의 개인 공간에 오신 것을 환영합니다." />
   <meta name="twitter:image" content={page.url.origin + '/brand/logo.png'} />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css" />
 </svelte:head>
 
 <header class="site-header">
-  <a class="brand" href="/" aria-label="Nahida 홈"><span class="brand-mark"><img class="brand-logo" src="/brand/logo.png" alt="" /></span><span>Nahida</span></a>
+  <a class="brand" href="/" aria-label="Nahida Dev 홈"><span class="brand-mark"><img class="brand-logo" src="/brand/logo.png" alt="" /></span><span>Nahida</span></a>
   <nav class:mobile-open={menuOpen} aria-label="주요 메뉴">
     {#each links as link}
       <a class:active={link.href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(link.href)} href={link.href} onclick={() => menuOpen = false}>{link.label}</a>

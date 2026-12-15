@@ -25,7 +25,7 @@ async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOp
   <header class="login-heading">
     <p class="eyebrow">ACCOUNT</p>
     <h1 id="login-heading">로그인</h1>
-    <p>Nahida 계정으로 계속하세요.</p>
+    <p>Nahida Dev 계정으로 계속하세요.</p>
   </header>
 
   <form class="login-form" onsubmit={(event) => { event.preventDefault(); void login(); }}>
