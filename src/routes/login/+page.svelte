@@ -20,7 +20,7 @@ async function login() { busy=true; message=''; try { const r=await authClient.s
 async function github() { await authClient.signIn.social({provider:'github',callbackURL:safeNext(),fetchOptions:{headers:{'x-captcha-response':captchaToken}}}); }
 async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOptions:{headers:{'x-captcha-response':captchaToken}}}); if(r.error)message=r.error.message || '패스키 로그인에 실패했습니다.'; else window.location.assign(safeNext()); }
 </script>
-<svelte:head><title>로그인 | Nahida</title></svelte:head>
+<svelte:head><title>로그인 | Nahida Dev</title></svelte:head>
 <section class="auth-card login-card" aria-labelledby="login-heading">
   <header class="login-heading">
     <p class="eyebrow">ACCOUNT</p>

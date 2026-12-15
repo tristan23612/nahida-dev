@@ -7,7 +7,7 @@
   const tokenUpdated = $derived(data.updatedAt ? new Date(data.updatedAt).toLocaleString('ko-KR') : '');
 </script>
 
-<svelte:head><title>아카이브 관리 | Nahida</title></svelte:head>
+<svelte:head><title>아카이브 관리 | Nahida Dev</title></svelte:head>
 
 <section class="admin-page archive-admin-page">
   <header class="page-heading">

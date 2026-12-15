@@ -10,7 +10,7 @@
   }[state || ''] || state || '미기록');
 </script>
 
-<svelte:head><title>관리자 개요 | Nahida</title></svelte:head>
+<svelte:head><title>관리자 개요 | Nahida Dev</title></svelte:head>
 
 <section class="admin-page">
   <header class="page-heading">

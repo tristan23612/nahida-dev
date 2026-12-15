@@ -9,7 +9,7 @@ export function getAuth() {
   const secret = env.AUTH_SECRET;
   if (!secret) throw new Error('AUTH_SECRET must be configured');
   return betterAuth({
-    appName: 'Nahida', baseURL: env.BETTER_AUTH_URL || 'http://localhost:5173', secret,
+    appName: 'Nahida Dev', baseURL: env.BETTER_AUTH_URL || 'http://localhost:5173', secret,
     database: env.DB,
     user: { additionalFields: {
       role: { type: 'string', required: false, defaultValue: 'user', input: false },

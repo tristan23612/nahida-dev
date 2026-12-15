@@ -88,7 +88,7 @@
   onMount(() => { void load(); });
 </script>
 
-<svelte:head><title>계정 설정 | Nahida</title></svelte:head>
+<svelte:head><title>계정 설정 | Nahida Dev</title></svelte:head>
 
 <section class="account-page">
   <header class="page-heading">
