@@ -1,5 +1,6 @@
 <script lang="ts">
 import { authClient } from '../../lib/features/auth/client';
+import { renderTurnstile } from '../../lib/features/auth/turnstile';
 import { page } from '$app/state';
 import { onMount } from 'svelte';
 import type { PageProps } from './$types';
@@ -7,18 +8,19 @@ let { data }: PageProps = $props();
 let email = $state(''); let password = $state(''); let message = $state(''); let busy = $state(false);
 let captchaToken = $state(''); let widget: HTMLDivElement;
 function safeNext(): string { const value = page.url.searchParams.get('returnTo'); return value && value.startsWith('/') && !value.startsWith('//') ? value : '/'; }
-function loadTurnstile() {
+async function loadTurnstile() {
   const sitekey = data.siteKey;
   if (!sitekey) { message = 'Turnstile 공개 키 설정이 필요합니다.'; return; }
-  const render = () => { const w = (window as any).turnstile; if (w && widget) w.render(widget, {sitekey, size:matchMedia('(max-width: 480px)').matches ? 'compact' : 'flexible', callback:(token:string)=>captchaToken=token, 'expired-callback':()=>captchaToken='' }); };
-  if ((window as any).turnstile) render(); else { const script=document.createElement('script'); script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.onload=render; document.head.appendChild(script); }
+  try {
+    await renderTurnstile(widget, {sitekey, size:matchMedia('(max-width: 480px)').matches ? 'compact' : 'flexible', callback:(token:string)=>captchaToken=token, 'expired-callback':()=>captchaToken='' });
+  } catch { message = 'Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'; }
 }
 onMount(loadTurnstile);
 async function login() { busy=true; message=''; try { const r=await authClient.signIn.email({email,password,fetchOptions:{headers:{'x-captcha-response':captchaToken}}}); if(r.error) throw new Error(r.error.message); window.location.assign(safeNext()); } catch(e){message=e instanceof Error?e.message:'로그인에 실패했습니다.';} finally{busy=false;} }
 async function github() { await authClient.signIn.social({provider:'github',callbackURL:safeNext(),fetchOptions:{headers:{'x-captcha-response':captchaToken}}}); }
 async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOptions:{headers:{'x-captcha-response':captchaToken}}}); if(r.error)message=r.error.message || '패스키 로그인에 실패했습니다.'; else window.location.assign(safeNext()); }
 </script>
-<svelte:head><title>로그인 | Nahida</title><meta name="turnstile-site-key" content={data.siteKey}/><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script></svelte:head>
+<svelte:head><title>로그인 | Nahida</title></svelte:head>
 <section class="auth-card login-card" aria-labelledby="login-heading">
   <header class="login-heading">
     <p class="eyebrow">ACCOUNT</p>
@@ -79,7 +81,7 @@ async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOp
     .login-heading h1 { font-size: 27px; }
     .login-form { gap: 12px; }
     .login-form input, .email-submit, .provider-button { min-height: 46px; }
-    .login-form .turnstile { min-height: 140px; }
+    .login-form .turnstile { min-height: 150px; }
     .provider-actions { grid-template-columns: 1fr; gap: 8px; }
     .auth-divider { margin: 14px 0 12px; }
     .login-footer { margin-top: 18px; padding-top: 16px; }
