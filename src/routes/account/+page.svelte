@@ -10,6 +10,7 @@
   let deletePhrase = $state('');
   let deleting = $state(false);
   let addingPasskey = $state(false);
+  let passkeyName = $state('');
 
   async function load() {
     loading = true;
@@ -29,11 +30,16 @@
   }
 
   async function addPasskey() {
+    const name = passkeyName.trim();
+    if (!name) {
+      message = '기기 이름을 입력해 주세요.';
+      return;
+    }
     addingPasskey = true;
     try {
-      const result = await authClient.passkey.addPasskey({ name: `기기 ${new Date().toLocaleDateString('ko-KR')}` });
+      const result = await authClient.passkey.addPasskey({ name });
       message = result.error?.message || '패스키를 등록했습니다.';
-      if (!result.error) await load();
+      if (!result.error) { passkeyName = ''; await load(); }
     } catch {
       message = '패스키를 등록하지 못했습니다.';
     } finally {
@@ -98,8 +104,11 @@
       <section class="panel" aria-labelledby="passkeys-heading">
         <div class="panel-heading">
           <div><h2 id="passkeys-heading">패스키</h2><p>비밀번호 없이 로그인할 수 있는 기기를 관리합니다.</p></div>
-          <button disabled={addingPasskey} onclick={addPasskey}>{addingPasskey ? '등록 중…' : '패스키 등록'}</button>
         </div>
+        <form class="passkey-form" onsubmit={(event) => { event.preventDefault(); void addPasskey(); }}>
+          <label for="passkey-name">새 기기 이름<input id="passkey-name" bind:value={passkeyName} maxlength="80" autocomplete="off" placeholder="예: 개인 노트북" /></label>
+          <button disabled={addingPasskey || !passkeyName.trim()}>{addingPasskey ? '등록 중…' : '패스키 등록'}</button>
+        </form>
         {#if passkeys.length}
           <div class="panel-list">
             {#each passkeys as key (key.id)}
@@ -166,13 +175,16 @@
   .account-footer { display: flex; justify-content: flex-end; padding: 4px 2px; }
   .account-footer .text-button { color: var(--text-muted); }
   .loading-panel { display: flex; min-height: 160px; align-items: center; justify-content: center; gap: 10px; color: var(--text-muted); }
+  .passkey-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-bottom: 12px; }
+  .passkey-form label { display: grid; gap: 7px; margin: 0; font-size: 14px; font-weight: 600; }
   .delete-confirmation { padding-top: 4px; border-top: 1px solid var(--border-muted); }
   .delete-confirmation p { color: var(--text-muted); }
   .delete-confirmation form { display: grid; max-width: 420px; gap: 8px; }
   .delete-confirmation label { font-size: 14px; font-weight: 600; }
   .delete-confirmation .row-actions { justify-content: flex-end; margin-top: 4px; }
   @media (max-width: 720px) {
-    .panel-heading > button { width: 100%; }
+    .passkey-form { grid-template-columns: 1fr; }
+    .passkey-form button { width: 100%; }
     .list-row { gap: 10px; }
     .list-row .row-actions button { white-space: nowrap; }
   }

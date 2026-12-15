@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { page } from '$app/state';
 
   type Snapshot = { updatedAt?: string; columns: string[]; rows: string[][]; ids: number[] };
@@ -115,7 +115,7 @@
     }
   }
 
-  function enterContext() {
+  async function enterContext() {
     if (!selected) return;
     const targetGallery = selected.row[0];
     const rows = allRows.filter((item) => item.row[0] === targetGallery);
@@ -133,6 +133,8 @@
     gallery = targetGallery;
     scopeOpen = false;
     document.getElementById('scope-toggle')?.focus();
+    await tick();
+    document.querySelector('tr.time-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function leaveContext() {
@@ -319,7 +321,7 @@
   @keyframes anchor-in { from { outline-color: transparent; } to { outline-color: var(--accent); } }
   @media (max-width: 720px) {
     .archive-heading { align-items: start; flex-direction: column; gap: 8px; }
-    .search { top: 58px; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "scope actions" "query query"; row-gap: 7px; }
+    .search { top: 64px; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "scope actions" "query query"; row-gap: 7px; }
     .scope-picker { width: 92px; }
     .search-actions { justify-content: flex-end; gap: 4px; }
     .copy-button { width: 68px; padding: 6px 4px; font-size: 12px; }

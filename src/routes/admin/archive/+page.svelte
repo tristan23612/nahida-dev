@@ -57,10 +57,10 @@
           <table><thead><tr><th>계정</th><th>권한</th><th>아카이브 접근</th><th>변경</th></tr></thead>
             <tbody>{#each data.users as account (account.id)}
               <tr>
-                <td><span class="account-name">{account.name}</span><span class="account-email">{account.email}</span></td>
-                <td>{account.role === 'admin' ? '관리자' : '사용자'}</td>
-                <td><span class="status-badge" data-state={account.archiveApproved ? 'success' : 'unknown'}>{account.archiveApproved ? '승인됨' : '미승인'}</span></td>
-                <td><form method="POST" action="?/approve"><input type="hidden" name="id" value={account.id}/><input type="hidden" name="approved" value={account.archiveApproved ? 'false' : 'true'}/><button class="secondary small-button">{account.archiveApproved ? '승인 해제' : '승인'}</button></form></td>
+                <td class="account-cell"><span class="account-name">{account.name}</span><span class="account-email">{account.email}</span></td>
+                <td data-label="권한">{account.role === 'admin' ? '관리자' : '사용자'}</td>
+                <td data-label="아카이브 접근"><span class="status-badge" data-state={account.archiveApproved ? 'success' : 'unknown'}>{account.archiveApproved ? '승인됨' : '미승인'}</span></td>
+                <td data-label="변경"><form method="POST" action="?/approve"><input type="hidden" name="id" value={account.id}/><input type="hidden" name="approved" value={account.archiveApproved ? 'false' : 'true'}/><button class="secondary small-button">{account.archiveApproved ? '승인 해제' : '승인'}</button></form></td>
               </tr>
             {/each}</tbody>
           </table>
@@ -94,6 +94,15 @@
   @media (max-width: 720px) {
     .admin-action-grid { grid-template-columns: 1fr; }
     .form-controls { align-items: stretch; flex-direction: column; }
-    .approval-table td:first-child { min-width: 180px; }
+    .approval-table { overflow: visible; }
+    .approval-table table, .approval-table tbody { display: block; min-width: 0; }
+    .approval-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .approval-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; }
+    .approval-table tr:last-child { margin-bottom: 0; }
+    .approval-table td { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border: 0; text-align: right; }
+    .approval-table td::before { flex: 0 0 auto; color: var(--text-muted); content: attr(data-label); font-size: 12px; }
+    .approval-table td.account-cell { grid-column: 1 / -1; align-items: start; flex-direction: column; padding-bottom: 8px; border-bottom: 1px solid var(--border-muted); text-align: left; }
+    .approval-table td.account-cell::before { content: none; }
+    .approval-table td form { margin: 0; }
   }
 </style>
