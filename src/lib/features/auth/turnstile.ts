@@ -1,6 +1,6 @@
 type TurnstileRenderOptions = {
   sitekey: string;
-  size: 'compact' | 'flexible';
+  size: 'normal' | 'flexible';
   callback: (token: string) => void;
   'expired-callback': () => void;
 };

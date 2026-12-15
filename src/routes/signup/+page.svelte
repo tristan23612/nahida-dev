@@ -6,7 +6,7 @@ import type { PageProps } from './$types';
 let { data }: PageProps = $props();
 let name=$state('');let email=$state('');let password=$state('');let message=$state('');let busy=$state(false);let token=$state('');let widget:HTMLDivElement;
 onMount(() => { void setup(); });
-async function setup(){if(!data.siteKey){message='Turnstile 공개 키 설정이 필요합니다.';return}try{await renderTurnstile(widget,{sitekey:data.siteKey,size:matchMedia('(max-width: 480px)').matches?'compact':'flexible',callback:(v:string)=>token=v,'expired-callback':()=>token=''})}catch{message='Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'}}
+async function setup(){if(!data.siteKey){message='Turnstile 공개 키 설정이 필요합니다.';return}try{await renderTurnstile(widget,{sitekey:data.siteKey,size:matchMedia('(max-width: 720px)').matches?'normal':'flexible',callback:(v:string)=>token=v,'expired-callback':()=>token=''})}catch{message='Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'}}
 async function signup(){busy=true;try{const r=await authClient.signUp.email({name,email,password,fetchOptions:{headers:{'x-captcha-response':token}}});if(r.error)throw new Error(r.error.message);message='확인 메일을 보냈습니다. 이메일의 링크를 열어 가입을 완료하세요.'}catch(e){message=e instanceof Error?e.message:'가입에 실패했습니다.'}finally{busy=false}}
 </script>
 <svelte:head><title>회원가입 | Nahida</title></svelte:head>

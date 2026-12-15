@@ -12,7 +12,7 @@ async function loadTurnstile() {
   const sitekey = data.siteKey;
   if (!sitekey) { message = 'Turnstile 공개 키 설정이 필요합니다.'; return; }
   try {
-    await renderTurnstile(widget, {sitekey, size:matchMedia('(max-width: 480px)').matches ? 'compact' : 'flexible', callback:(token:string)=>captchaToken=token, 'expired-callback':()=>captchaToken='' });
+    await renderTurnstile(widget, {sitekey, size:matchMedia('(max-width: 720px)').matches ? 'normal' : 'flexible', callback:(token:string)=>captchaToken=token, 'expired-callback':()=>captchaToken='' });
   } catch { message = 'Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'; }
 }
 onMount(loadTurnstile);
@@ -64,7 +64,7 @@ async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOp
   .forgot-row { display: flex; justify-content: flex-end; margin-top: -5px; font-size: 13px; }
   .forgot-row a, .login-footer a { color: var(--accent); text-decoration: none; }
   .forgot-row a:hover, .login-footer a:hover { text-decoration: underline; }
-  .login-form .turnstile { display: flex; min-height: 66px; align-items: center; justify-content: center; }
+  .login-form .turnstile { min-height: 66px; }
   .email-submit { width: 100%; min-height: 42px; }
   .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; color: var(--text-muted); font-size: 12px; }
   .auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: var(--border-muted); content: ""; }
@@ -81,7 +81,7 @@ async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOp
     .login-heading h1 { font-size: 27px; }
     .login-form { gap: 12px; }
     .login-form input, .email-submit, .provider-button { min-height: 46px; }
-    .login-form .turnstile { min-height: 150px; }
+    .login-form .turnstile { min-height: 65px; }
     .provider-actions { grid-template-columns: 1fr; gap: 8px; }
     .auth-divider { margin: 14px 0 12px; }
     .login-footer { margin-top: 18px; padding-top: 16px; }
