@@ -207,7 +207,7 @@
       <p class="access-login"><a href={'/login?returnTo=' + encodeURIComponent(page.url.pathname + page.url.search)}>로그인</a><span aria-hidden="true">·</span><button class="text-button" onclick={load}>다시 시도</button></p>
     </div>
   {:else}
-    <p class="result-count">{(context ? context.rows.length : filtered.length).toLocaleString()}건 · 목록은 60초마다 갱신됩니다.</p>
+    {#if status}<div class="status" data-state={status.state}><span class="status-dot"></span>{status.message || `최근 갱신 상태: ${status.state || '기록 없음'}`}{#if status.startedAt}<span class="status-time">{new Date(status.startedAt).toLocaleString('ko-KR')}</span>{/if}</div>{/if}
     <div class="search" class:context-mode={context} role="group" aria-label="아카이브 검색 및 보기">
       <div class="scope-picker">
         <button id="scope-toggle" class="scope-toggle" type="button" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded={scopeOpen} onclick={() => { scopeOpen = !scopeOpen; activeOption = 0; }} onkeydown={handleScopeKeydown}>
@@ -237,7 +237,6 @@
       {#each galleries as name}<button class:active={gallery === name} role="tab" aria-selected={gallery === name} onclick={() => selectGallery(name)}>{name}</button>{/each}
     </div>
 
-    {#if status}<div class="status" data-state={status.state}><span class="status-dot"></span>{status.message || `최근 갱신 상태: ${status.state || '기록 없음'}`}{#if status.startedAt}<span class="status-time">{new Date(status.startedAt).toLocaleString('ko-KR')}</span>{/if}</div>{/if}
     <div class="table-wrap" class:context-table={context}>
       <table><colgroup>{#each snapshot.columns.slice(1) as _, index}<col style={`width: ${(columnRatios[index] ?? 1) / totalColumnRatio * 100}%`}/>{/each}</colgroup><thead><tr>{#each snapshot.columns.slice(1) as column}<th>{column}</th>{/each}</tr></thead>
         <tbody>
@@ -260,8 +259,7 @@
   .archive { --archive-surface: var(--canvas); --archive-hover: var(--surface-hover); --archive-border: var(--border); min-width: 0; }
   .archive-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border-muted); }
   .archive-heading h1 { margin-bottom: 0; font-size: clamp(27px, 3.6vw, 36px); }
-  .updated, .result-count { color: var(--text-muted); font-size: 13px; }
-  .result-count { margin: 14px 0 10px; }
+  .updated { color: var(--text-muted); font-size: 13px; }
   .search { position: sticky; z-index: 10; top: 64px; display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; grid-template-areas: "scope query actions"; min-height: 56px; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); background: var(--canvas); }
   .scope-picker { position: relative; grid-area: scope; width: 132px; }
   .scope-toggle { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; }
