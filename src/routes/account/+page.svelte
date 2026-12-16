@@ -147,7 +147,7 @@
 
       <section class="panel danger-panel" aria-labelledby="danger-heading">
         <div class="panel-heading">
-          <div><h2 id="danger-heading">계정 삭제</h2><p>계정과 로그인 정보가 즉시 삭제됩니다. 아카이브 기록은 유지됩니다.</p></div>
+          <div><h2 id="danger-heading">계정 삭제</h2><p>계정과 로그인 정보가 즉시 삭제됩니다.</p></div>
           {#if !confirmDelete}<button class="danger" onclick={() => confirmDelete = true}>계정 삭제</button>{/if}
         </div>
         {#if confirmDelete}
