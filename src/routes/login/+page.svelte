@@ -56,29 +56,29 @@ async function passkeyLogin() { const r=await authClient.signIn.passkey({fetchOp
   .login-card { width: 100%; max-width: 460px; margin: clamp(24px, 7vh, 72px) auto; padding: 32px; box-shadow: 0 12px 34px rgb(31 35 40 / 7%); }
   :global(html[data-theme="dark"]) .login-card { box-shadow: 0 12px 34px rgb(1 4 9 / 28%); }
   .login-heading { margin-bottom: 24px; }
-  .login-heading h1 { margin: 7px 0 6px; font-size: 30px; }
-  .login-heading > p:last-child { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .login-heading h1 { margin: 7px 0 6px; font-size: var(--font-size-2xl); }
+  .login-heading > p:last-child { margin: 0; color: var(--text-muted); font-size: var(--font-size-md); }
   .login-form { display: grid; gap: 13px; }
-  .login-form label { display: grid; gap: 7px; margin: 0; font-size: 14px; font-weight: 600; }
+  .login-form label { display: grid; gap: 7px; margin: 0; font-size: var(--font-size-md); font-weight: 600; }
   .login-form input { min-height: 42px; }
-  .forgot-row { display: flex; justify-content: flex-end; margin-top: -5px; font-size: 13px; }
+  .forgot-row { display: flex; justify-content: flex-end; margin-top: -5px; font-size: var(--font-size-sm); }
   .forgot-row a, .login-footer a { color: var(--accent); text-decoration: none; }
   .forgot-row a:hover, .login-footer a:hover { text-decoration: underline; }
   .login-form .turnstile { height: 65px; min-height: 65px; }
   .email-submit { width: 100%; min-height: 42px; }
-  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; color: var(--text-muted); font-size: 12px; }
+  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; color: var(--text-muted); font-size: var(--font-size-xs); }
   .auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: var(--border-muted); content: ""; }
   .provider-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .provider-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 9px; }
   .provider-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
-  .login-message { margin: 16px 0 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border)); border-radius: 7px; background: color-mix(in srgb, var(--danger) 6%, var(--surface)); color: var(--danger); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-  .login-footer { display: flex; justify-content: center; gap: 7px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-muted); color: var(--text-muted); font-size: 13px; }
+  .login-message { margin: 16px 0 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border)); border-radius: 7px; background: color-mix(in srgb, var(--danger) 6%, var(--surface)); color: var(--danger); font-size: var(--font-size-sm); line-height: 1.5; overflow-wrap: anywhere; }
+  .login-footer { display: flex; justify-content: center; gap: 7px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-muted); color: var(--text-muted); font-size: var(--font-size-sm); }
   .login-footer a { font-weight: 650; }
   @media (max-width: 480px) {
     .login-card { margin: 18px auto; padding: 22px 18px; box-shadow: none; }
     :global(html[data-theme="dark"]) .login-card { box-shadow: none; }
     .login-heading { margin-bottom: 20px; }
-    .login-heading h1 { font-size: 27px; }
+    .login-heading h1 { font-size: 1.6875rem; }
     .login-form { gap: 12px; }
     .login-form input, .email-submit, .provider-button { min-height: 46px; }
     .login-form .turnstile { height: 65px; min-height: 65px; }

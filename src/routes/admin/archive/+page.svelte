@@ -75,10 +75,10 @@
 <style>
   .admin-page { max-width: 1120px; margin: 0 auto; }
   .subnav { margin: 0 0 20px; }
-  .panel-meta { margin: -5px 0 14px; color: var(--text-muted); font-size: 13px; }
+  .panel-meta { margin: -5px 0 14px; color: var(--text-muted); font-size: var(--font-size-sm); }
   .admin-form { display: grid; gap: 8px; }
-  .admin-form label { margin: 0; font-size: 14px; font-weight: 600; }
-  .admin-form label span { margin-left: 6px; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+  .admin-form label { margin: 0; font-size: var(--font-size-md); font-weight: 600; }
+  .admin-form label span { margin-left: 6px; color: var(--text-muted); font-size: var(--font-size-xs); font-weight: 400; }
   .form-controls { display: flex; gap: 8px; }
   .form-controls input { flex: 1; }
   .admin-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -90,7 +90,7 @@
   .approval-table td form { margin: 0; }
   .account-name, .account-email { display: block; max-width: 100%; overflow-wrap: anywhere; }
   .account-name { font-weight: 600; }
-  .account-email { margin-top: 3px; color: var(--text-muted); font-size: 13px; }
+  .account-email { margin-top: 3px; color: var(--text-muted); font-size: var(--font-size-sm); }
   @media (max-width: 720px) {
     .admin-action-grid { grid-template-columns: 1fr; }
     .form-controls { align-items: stretch; flex-direction: column; }
@@ -100,7 +100,7 @@
     .approval-table tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; }
     .approval-table tr:last-child { margin-bottom: 0; }
     .approval-table td { grid-column: 1 / -1; display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border: 0; text-align: right; }
-    .approval-table td::before { flex: 0 0 auto; color: var(--text-muted); content: attr(data-label); font-size: 12px; }
+    .approval-table td::before { flex: 0 0 auto; color: var(--text-muted); content: attr(data-label); font-size: var(--font-size-xs); }
     .approval-table td.account-cell { align-items: start; flex-direction: column; padding-bottom: 8px; border-bottom: 1px solid var(--border-muted); text-align: left; }
     .approval-table td.account-cell::before { content: none; }
     .approval-table td form { margin: 0; }

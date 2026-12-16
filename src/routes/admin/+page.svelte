@@ -63,9 +63,9 @@
 <style>
   .admin-page { max-width: 1120px; margin: 0 auto; }
   .subnav { margin: 0 0 20px; }
-  .refresh-message { margin: 0; font-size: 16px; line-height: 1.6; }
+  .refresh-message { margin: 0; font-size: var(--font-size-base); line-height: 1.6; }
   .refresh-details { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--border-muted); }
-  .refresh-details div { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+  .refresh-details div { display: flex; flex-wrap: wrap; gap: 8px; font-size: var(--font-size-sm); }
   .refresh-details dt { color: var(--text-muted); }
   .refresh-details dd { margin: 0; font-weight: 550; }
   .admin-history-table { border: 0; border-radius: 0; }

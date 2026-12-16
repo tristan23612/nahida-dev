@@ -176,11 +176,11 @@
   .account-footer .text-button { color: var(--text-muted); }
   .loading-panel { display: flex; min-height: 160px; align-items: center; justify-content: center; gap: 10px; color: var(--text-muted); }
   .passkey-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; margin-bottom: 12px; }
-  .passkey-form label { display: grid; gap: 7px; margin: 0; font-size: 14px; font-weight: 600; }
+  .passkey-form label { display: grid; gap: 7px; margin: 0; font-size: var(--font-size-md); font-weight: 600; }
   .delete-confirmation { padding-top: 4px; border-top: 1px solid var(--border-muted); }
   .delete-confirmation p { color: var(--text-muted); }
   .delete-confirmation form { display: grid; max-width: 420px; gap: 8px; }
-  .delete-confirmation label { font-size: 14px; font-weight: 600; }
+  .delete-confirmation label { font-size: var(--font-size-md); font-weight: 600; }
   .delete-confirmation .row-actions { justify-content: flex-end; margin-top: 4px; }
   @media (max-width: 720px) {
     .passkey-form { grid-template-columns: 1fr; }

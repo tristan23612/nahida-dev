@@ -258,11 +258,11 @@
 <style>
   .archive { --archive-surface: var(--canvas); --archive-hover: var(--surface-hover); --archive-border: var(--border); min-width: 0; }
   .archive-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border-muted); }
-  .archive-heading h1 { margin-bottom: 0; font-size: clamp(27px, 3.6vw, 36px); }
-  .updated { color: var(--text-muted); font-size: 13px; }
+  .archive-heading h1 { margin-bottom: 0; font-size: clamp(1.6875rem, 3.6vw, 2.25rem); }
+  .updated { color: var(--text-muted); font-size: var(--font-size-sm); }
   .search { position: sticky; z-index: 10; top: 60px; display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; grid-template-areas: "scope query actions"; min-height: 56px; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); background: var(--canvas); }
   .scope-picker { position: relative; grid-area: scope; width: 132px; }
-  .scope-toggle { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; }
+  .scope-toggle { display: flex; width: 100%; min-height: 38px; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); font-size: var(--font-size-md); font-weight: 500; }
   .scope-toggle span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scope-toggle svg { color: var(--text-muted); }
   .scope-menu { position: absolute; z-index: 30; top: calc(100% + 5px); left: 0; display: grid; width: 100%; max-height: min(320px, 60vh); gap: 2px; overflow-x: hidden; overflow-y: auto; padding: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); transform-origin: top left; animation: scope-menu-in 140ms ease-out both; }
@@ -272,7 +272,7 @@
   .archive-query, .search-context { grid-area: query; width: 100%; min-width: 0; height: 38px; }
   .search-context { display: grid; align-content: center; gap: 1px; line-height: 1.2; animation: search-mode-in 150ms ease-out both; }
   .search-context strong, .search-context span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .search-context span { color: var(--text-muted); font-size: 12px; }
+  .search-context span { color: var(--text-muted); font-size: var(--font-size-xs); }
   .search-actions { grid-area: actions; display: flex; align-items: center; gap: 8px; }
   .copy-button, .context-open, .context-back { flex: 0 0 auto; white-space: nowrap; }
   .context-open, .context-back { width: 150px; }
@@ -281,7 +281,7 @@
   .gallery-tabs button:hover { background: var(--surface-hover); }
   .gallery-tabs button.active { border-bottom-color: #fd8c73; color: var(--text); font-weight: 650; }
   .gallery-tabs[inert] { opacity: .48; }
-  .status { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: 13px; }
+  .status { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
   .status-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--text-muted); }
   .status[data-state="failed"] .status-dot { background: var(--danger); }
   .status[data-state="running"] .status-dot, .status[data-state="queued"] .status-dot { background: var(--accent); }
@@ -299,16 +299,16 @@
   .empty-row { padding: 40px 16px; color: var(--text-muted); text-align: center; }
   .more { display: flex; min-width: 180px; justify-content: center; gap: 6px; margin: 16px auto; }
   .more span { color: var(--text-muted); font-weight: 400; }
-  .inline-message { color: var(--text-muted); font-size: 13px; }
+  .inline-message { color: var(--text-muted); font-size: var(--font-size-sm); }
   .loading-state { display: flex; min-height: 220px; align-items: center; justify-content: center; gap: 11px; color: var(--text-muted); }
   .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .access-panel { max-width: 480px; margin: 46px auto; padding: 28px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); text-align: center; }
-  .lock-icon { display: grid; width: 42px; height: 42px; margin: 0 auto 16px; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--text-muted); font-size: 24px; }
+  .lock-icon { display: grid; width: 42px; height: 42px; margin: 0 auto 16px; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--text-muted); font-size: var(--font-size-xl); }
   .access-panel h2 { margin: 0 0 8px; }
-  .access-panel > p { color: var(--text-muted); font-size: 14px; }
+  .access-panel > p { color: var(--text-muted); font-size: var(--font-size-md); }
   .access-panel form { display: grid; gap: 10px; margin-top: 22px; text-align: left; }
-  .access-panel form label { margin: 0; font-size: 14px; font-weight: 600; }
+  .access-panel form label { margin: 0; font-size: var(--font-size-md); font-weight: 600; }
   .access-login { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0; }
   .access-login .text-button { min-height: auto; }
   @keyframes scope-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -319,8 +319,8 @@
     .search { top: 60px; grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "scope actions" "query query"; row-gap: 7px; }
     .scope-picker { width: 92px; }
     .search-actions { justify-content: flex-end; gap: 4px; }
-    .copy-button { width: 68px; padding: 6px 4px; font-size: 12px; }
-    .context-open, .context-back { width: 120px; padding: 6px 4px; font-size: 12px; }
+    .copy-button { width: 68px; padding: 6px 4px; font-size: var(--font-size-xs); }
+    .context-open, .context-back { width: 120px; padding: 6px 4px; font-size: var(--font-size-xs); }
     .search-context { padding: 0 2px; }
     .status { align-items: start; flex-wrap: wrap; }
     .status-time { width: calc(100% - 16px); min-width: 0; margin-left: 16px; white-space: normal; overflow-wrap: anywhere; }
@@ -330,7 +330,7 @@
     .search { grid-template-columns: 80px minmax(0, 1fr); }
     .scope-picker { width: 80px; }
     .search-actions { gap: 4px; }
-    .copy-button { width: 62px; font-size: 11px; }
-    .context-open, .context-back { width: 108px; padding-inline: 2px; font-size: 11px; }
+    .copy-button { width: 62px; font-size: var(--font-size-xs); }
+    .context-open, .context-back { width: 108px; padding-inline: 2px; font-size: var(--font-size-xs); }
   }
 </style>
