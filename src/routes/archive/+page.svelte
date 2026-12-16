@@ -238,8 +238,6 @@
     </div>
 
     {#if status}<div class="status" data-state={status.state}><span class="status-dot"></span>{status.message || `최근 갱신 상태: ${status.state || '기록 없음'}`}{#if status.startedAt}<span class="status-time">{new Date(status.startedAt).toLocaleString('ko-KR')}</span>{/if}</div>{/if}
-    {#if context}<div class="context-summary"><span>선택 기록을 기준으로 {shown.length}건 표시</span><span>주변 기록 탐색은 검색 조건과 별도로 동작합니다.</span></div>{/if}
-
     <div class="table-wrap" class:context-table={context}>
       <table><colgroup>{#each snapshot.columns.slice(1) as _, index}<col style={`width: ${(columnRatios[index] ?? 1) / totalColumnRatio * 100}%`}/>{/each}</colgroup><thead><tr>{#each snapshot.columns.slice(1) as column}<th>{column}</th>{/each}</tr></thead>
         <tbody>
@@ -291,7 +289,6 @@
   .status[data-state="running"] .status-dot, .status[data-state="queued"] .status-dot { background: var(--accent); }
   .status[data-state="completed"] .status-dot { background: var(--success); }
   .status-time { margin-left: auto; white-space: nowrap; }
-  .context-summary { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; color: var(--text-muted); font-size: 13px; }
   .table-wrap { overflow: auto; border-radius: 8px; }
   table { min-width: 720px; table-layout: fixed; }
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
@@ -327,7 +324,6 @@
     .copy-button { width: 68px; padding: 6px 4px; font-size: 12px; }
     .context-open, .context-back { width: 120px; padding: 6px 4px; font-size: 12px; }
     .search-context { padding: 0 2px; }
-    .context-summary { align-items: start; flex-direction: column; gap: 2px; }
     .status { align-items: start; flex-wrap: wrap; }
     .status-time { width: calc(100% - 16px); min-width: 0; margin-left: 16px; white-space: normal; overflow-wrap: anywhere; }
     .access-panel { margin: 28px auto; padding: 22px; }
