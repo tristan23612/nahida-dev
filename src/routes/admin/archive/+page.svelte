@@ -88,7 +88,7 @@
   .approval-table td { vertical-align: middle; }
   .approval-table td:first-child { min-width: 220px; }
   .approval-table td form { margin: 0; }
-  .account-name, .account-email { display: block; }
+  .account-name, .account-email { display: block; max-width: 100%; overflow-wrap: anywhere; }
   .account-name { font-weight: 600; }
   .account-email { margin-top: 3px; color: var(--text-muted); font-size: 13px; }
   @media (max-width: 720px) {
@@ -97,11 +97,11 @@
     .approval-table { overflow: visible; }
     .approval-table table, .approval-table tbody { display: block; min-width: 0; }
     .approval-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
-    .approval-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; }
+    .approval-table tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; }
     .approval-table tr:last-child { margin-bottom: 0; }
-    .approval-table td { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border: 0; text-align: right; }
+    .approval-table td { grid-column: 1 / -1; display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border: 0; text-align: right; }
     .approval-table td::before { flex: 0 0 auto; color: var(--text-muted); content: attr(data-label); font-size: 12px; }
-    .approval-table td.account-cell { grid-column: 1 / -1; align-items: start; flex-direction: column; padding-bottom: 8px; border-bottom: 1px solid var(--border-muted); text-align: left; }
+    .approval-table td.account-cell { align-items: start; flex-direction: column; padding-bottom: 8px; border-bottom: 1px solid var(--border-muted); text-align: left; }
     .approval-table td.account-cell::before { content: none; }
     .approval-table td form { margin: 0; }
   }
