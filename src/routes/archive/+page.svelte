@@ -21,7 +21,7 @@
   let context = $state<ContextView | null>(null);
   let scopeOpen = $state(false);
   let activeOption = $state(0);
-  const columnRatios = [1, 2, 4, 4, 1, 4, 2];
+  const columnRatios = [3, 3, 6, 3, 2, 4, 4];
   const totalColumnRatio = columnRatios.reduce((sum, ratio) => sum + ratio, 0);
 
   const token = $derived(page.url.searchParams.get('token') || '');
@@ -288,7 +288,7 @@
   .status[data-state="completed"] .status-dot { background: var(--success); }
   .status-time { margin-left: auto; white-space: nowrap; }
   .table-wrap { overflow: auto; border-radius: 8px; }
-  table { min-width: 720px; table-layout: fixed; }
+  table { min-width: 1200px; table-layout: fixed; }
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
   td { overflow: hidden; }
   td span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; }
