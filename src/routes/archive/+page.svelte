@@ -285,7 +285,7 @@
   .status { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
   .status-badge { flex: 0 0 auto; }
   .status-message { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
-  .status-time { grid-column: 2 / -1; justify-self: end; white-space: nowrap; }
+  .status-time { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; }
   .table-wrap { overflow: auto; border-radius: 8px; }
   table { min-width: 1200px; table-layout: fixed; }
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
