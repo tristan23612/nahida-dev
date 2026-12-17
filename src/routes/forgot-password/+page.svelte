@@ -8,6 +8,7 @@
   let message = $state("");
   let busy = $state(false);
   let token = $state("");
+  let success = $state(false);
   let widget: HTMLDivElement;
   onMount(() => {
     void setup();
@@ -30,6 +31,8 @@
   }
   async function submit() {
     busy = true;
+    message = "";
+    success = false;
     try {
       const r = await authClient.requestPasswordReset({
         email,
@@ -37,6 +40,7 @@
         fetchOptions: { headers: { "x-captcha-response": token } },
       });
       if (r.error) throw new Error(r.error.message);
+      success = true;
       message = "계정이 존재하면 비밀번호 재설정 메일을 보냈습니다.";
     } catch (e) {
       message = e instanceof Error ? e.message : "요청에 실패했습니다.";
@@ -47,9 +51,14 @@
 </script>
 
 <svelte:head><title>비밀번호 재설정 | Nahida Dev</title></svelte:head>
-<section class="auth-card">
-  <h1>비밀번호 재설정</h1>
+<section class="auth-card" aria-labelledby="forgot-heading">
+  <header class="auth-heading">
+    <p class="eyebrow">ACCOUNT</p>
+    <h1 id="forgot-heading">비밀번호 재설정</h1>
+    <p>가입한 이메일로 재설정 링크를 보내 드립니다.</p>
+  </header>
   <form
+    class="auth-form"
     onsubmit={(e) => {
       e.preventDefault();
       submit();
@@ -57,9 +66,16 @@
   >
     <label>이메일<input type="email" bind:value={email} required /></label>
     <div class="turnstile" bind:this={widget}></div>
-    <button disabled={busy || !token}>재설정 메일 보내기</button>
+    <button class="auth-submit" disabled={busy || !token}>재설정 메일 보내기</button>
   </form>
-  {#if message}<p role="status">{message}</p>{/if}<a href="/login">
-    로그인으로 돌아가기
-  </a>
+  {#if message}<p
+      class="auth-message"
+      data-kind={success ? "success" : "error"}
+      role={success ? "status" : "alert"}
+    >
+      {message}
+    </p>{/if}
+  <footer class="auth-footer">
+    <a href="/login">로그인으로 돌아가기</a>
+  </footer>
 </section>

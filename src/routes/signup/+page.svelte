@@ -10,6 +10,7 @@
   let message = $state("");
   let busy = $state(false);
   let token = $state("");
+  let success = $state(false);
   let widget: HTMLDivElement;
   onMount(() => {
     void setup();
@@ -32,6 +33,8 @@
   }
   async function signup() {
     busy = true;
+    message = "";
+    success = false;
     try {
       const r = await authClient.signUp.email({
         name,
@@ -40,6 +43,7 @@
         fetchOptions: { headers: { "x-captcha-response": token } },
       });
       if (r.error) throw new Error(r.error.message);
+      success = true;
       message =
         "확인 메일을 보냈습니다. 이메일의 링크를 열어 가입을 완료하세요.";
     } catch (e) {
@@ -51,10 +55,14 @@
 </script>
 
 <svelte:head><title>회원가입 | Nahida Dev</title></svelte:head>
-<section class="auth-card">
-  <p class="eyebrow">ACCOUNT</p>
-  <h1>계정 만들기</h1>
+<section class="auth-card" aria-labelledby="signup-heading">
+  <header class="auth-heading">
+    <p class="eyebrow">ACCOUNT</p>
+    <h1 id="signup-heading">계정 만들기</h1>
+    <p>Nahida Dev 계정을 새로 만드세요.</p>
+  </header>
   <form
+    class="auth-form"
     onsubmit={(e) => {
       e.preventDefault();
       signup();
@@ -79,8 +87,16 @@
       />
     </label>
     <div class="turnstile" bind:this={widget}></div>
-    <button disabled={busy || !token}>확인 메일 보내기</button>
+    <button class="auth-submit" disabled={busy || !token}>확인 메일 보내기</button>
   </form>
-  {#if message}<p role="status">{message}</p>{/if}
-  <p><a href="/login">로그인으로 돌아가기</a></p>
+  {#if message}<p
+      class="auth-message"
+      data-kind={success ? "success" : "error"}
+      role={success ? "status" : "alert"}
+    >
+      {message}
+    </p>{/if}
+  <footer class="auth-footer">
+    <span>이미 계정이 있으신가요?</span><a href="/login">로그인</a>
+  </footer>
 </section>
