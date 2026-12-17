@@ -48,7 +48,7 @@
     const dateIndex = snapshot.columns.findIndex((name) => /date|time|날짜|일시|시간/i.test(name));
     return anchor.row[dateIndex >= 0 ? dateIndex : 1] || '날짜 미상';
   });
-  const statusLabel = $derived(({ completed: '완료', failed: '실패', running: '실행 중', queued: '대기 중' } as Record<string, string>)[status?.state] || '기록 없음');
+  const statusLabel = $derived(({ success: '완료', completed: '완료', failed: '실패', running: '진행 중', queued: '대기 중' } as Record<string, string>)[status?.state] || '알 수 없음');
 
   async function load() {
     loading = !snapshot;
@@ -282,10 +282,10 @@
   .gallery-tabs button:hover { background: var(--surface-hover); }
   .gallery-tabs button.active { border-bottom-color: #fd8c73; color: var(--text); font-weight: 650; }
   .gallery-tabs[inert] { opacity: .48; }
-  .status { display: flex; min-width: 0; align-items: center; gap: 10px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
+  .status { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
   .status-badge { flex: 0 0 auto; }
-  .status-message { min-width: 0; overflow-wrap: anywhere; }
-  .status-time { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
+  .status-message { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+  .status-time { grid-column: 2 / -1; justify-self: end; white-space: nowrap; }
   .table-wrap { overflow: auto; border-radius: 8px; }
   table { min-width: 1200px; table-layout: fixed; }
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
@@ -321,9 +321,9 @@
     .copy-button { width: 68px; padding: 6px 4px; font-size: var(--font-size-xs); }
     .context-open, .context-back { width: 120px; padding: 6px 4px; font-size: var(--font-size-xs); }
     .search-context { padding: 0 2px; }
-    .status { align-items: flex-start; flex-wrap: wrap; }
-    .status-message { flex: 1 1 calc(100% - 110px); }
-    .status-time { flex-basis: 100%; margin-left: 0; white-space: normal; overflow-wrap: anywhere; }
+    .status { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+    .status-message { align-self: center; }
+    .status-time { grid-column: 1 / -1; justify-self: start; white-space: normal; overflow-wrap: anywhere; }
     .access-panel { margin: 28px auto; padding: 22px; }
   }
   @media (max-width: 380px) {
