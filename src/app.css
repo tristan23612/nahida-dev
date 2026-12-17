@@ -446,24 +446,40 @@ p {
   margin-bottom: 16px;
 }
 .panel-heading:has(> .status-badge) > div {
-  display: grid;
-  min-width: 0;
-  flex: 1 1 auto;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 12px;
+  display: contents;
 }
+.panel-heading:has(> .status-badge) > h2,
 .panel-heading:has(> .status-badge) > div h2 {
-  grid-column: 1;
-  grid-row: 1;
+  grid-area: heading-title;
+  min-width: 0;
 }
+.panel-heading:has(> .status-badge) > p,
 .panel-heading:has(> .status-badge) > div p {
-  grid-column: 1 / -1;
-  grid-row: 2;
+  grid-area: heading-description;
   width: 100%;
 }
+.panel-heading:has(> .status-badge) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "heading-title heading-status"
+    "heading-description heading-description";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 5px;
+}
 .panel-heading:has(> .status-badge) > .status-badge {
+  grid-area: heading-status;
   flex: 0 0 auto;
+}
+/* Keep the title and badge on the first row while the description spans the panel. */
+.panel-heading:has(> .status-badge) > div h2 {
+  grid-column: auto;
+  grid-row: auto;
+}
+.panel-heading:has(> .status-badge) > div p {
+  grid-column: auto;
+  grid-row: auto;
 }
 .panel-heading h2 {
   margin: 0;
@@ -807,11 +823,11 @@ tr:last-child td {
     align-items: start;
     flex-direction: column;
   }
+  .panel-heading:has(> .status-badge) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   .panel-heading > div {
     flex: 1 1 auto;
-  }
-  .panel-heading > .status-badge {
-    flex: 0 0 auto;
   }
   .list-row {
     align-items: start;
