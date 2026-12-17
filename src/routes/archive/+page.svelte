@@ -726,8 +726,8 @@
   .status {
     display: grid;
     min-width: 0;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "badge message time";
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "message time badge";
     align-items: center;
     gap: 8px 10px;
     margin: 12px 0;
@@ -740,6 +740,7 @@
   }
   .status-badge {
     grid-area: badge;
+    justify-self: end;
     flex: 0 0 auto;
   }
   .status-message {
@@ -945,15 +946,15 @@
       padding: 0 2px;
     }
     .status {
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas: "badge time" "message message";
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "time badge" "message message";
       align-items: center;
     }
     .status:not(:has(.status-message)) {
-      grid-template-areas: "badge time";
+      grid-template-areas: "time badge";
     }
     .status-time {
-      justify-self: end;
+      justify-self: start;
       white-space: normal;
       overflow-wrap: anywhere;
     }
