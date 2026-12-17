@@ -38,7 +38,8 @@
   let loading = $state(true);
   let message = $state("");
   let query = $state("");
-  let inputToken = $state("");
+  let inputToken = $state(page.url.searchParams.get("token") || "");
+  let tokenInvalid = $state(false);
   let gallery = $state("");
   let scope = $state("all");
   let limit = $state(100);
@@ -139,8 +140,11 @@
         fetch("/api/archive/refresh-status" + suffix, { cache: "no-store" }),
       ]);
       if (!dataResponse.ok) {
+        tokenInvalid =
+          !!token &&
+          (dataResponse.status === 401 || dataResponse.status === 403);
         message =
-          token && (dataResponse.status === 401 || dataResponse.status === 403)
+          tokenInvalid
             ? "열람 토큰이 올바르지 않거나 변경되었습니다. 최신 토큰을 확인하세요."
             : dataResponse.status === 401
             ? "열람 토큰을 입력하거나 승인된 계정으로 로그인하세요."
@@ -157,6 +161,7 @@
       }
       const nextSnapshot = (await dataResponse.json()) as Snapshot;
       snapshot = nextSnapshot;
+      tokenInvalid = false;
       const nextGalleries = [
         ...new Set(nextSnapshot.rows.map((row) => row[0]).filter(Boolean)),
       ].sort((a, b) =>
@@ -344,11 +349,13 @@
     <div class="access-panel">
       <div class="lock-icon" aria-hidden="true">⌑</div>
       <h2>아카이브 열기</h2>
-      <p>{message}</p>
+      <p class:token-error={tokenInvalid} role="status">{message}</p>
       <form onsubmit={submitToken}>
         <label for="archive-token">열람 토큰</label><input
           id="archive-token"
           bind:value={inputToken}
+          aria-invalid={tokenInvalid}
+          oninput={() => (tokenInvalid = false)}
           autocomplete="off"
           spellcheck="false"
         /><button>토큰으로 열기</button>
@@ -864,6 +871,13 @@
   .access-panel > p {
     color: var(--text-muted);
     font-size: var(--font-size-md);
+  }
+  .access-panel > p.token-error {
+    color: var(--danger);
+  }
+  .access-panel input[aria-invalid="true"] {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 6%, var(--canvas));
   }
   .access-panel form {
     display: grid;
