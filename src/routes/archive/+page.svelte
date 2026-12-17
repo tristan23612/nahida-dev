@@ -140,7 +140,9 @@
       ]);
       if (!dataResponse.ok) {
         message =
-          dataResponse.status === 401
+          token && (dataResponse.status === 401 || dataResponse.status === 403)
+            ? "열람 토큰이 올바르지 않거나 변경되었습니다. 최신 토큰을 확인하세요."
+            : dataResponse.status === 401
             ? "열람 토큰을 입력하거나 승인된 계정으로 로그인하세요."
             : dataResponse.status === 403
               ? "계정에 아카이브 열람 승인이 필요합니다."
