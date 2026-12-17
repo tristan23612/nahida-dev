@@ -7,6 +7,7 @@ type TurnstileRenderOptions = {
 
 type TurnstileApi = {
   render: (container: HTMLElement, options: TurnstileRenderOptions) => string;
+  reset: (widgetId: string) => void;
 };
 
 declare global {
@@ -38,6 +39,10 @@ function loadTurnstileApi(): Promise<TurnstileApi> {
   });
 
   return turnstileApiPromise;
+}
+
+export function resetTurnstile(widgetId: string) {
+  if (widgetId) window.turnstile?.reset(widgetId);
 }
 
 export async function renderTurnstile(

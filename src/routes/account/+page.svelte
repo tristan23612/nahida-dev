@@ -11,59 +11,22 @@
   let deleting = $state(false);
   let addingPasskey = $state(false);
   let passkeyName = $state("");
-  let hasPassword = $state<boolean | null>(null);
-  let currentPassword = $state("");
-  let newPassword = $state("");
-  let confirmPassword = $state("");
-  let revokeOthers = $state(true);
-  let changingPassword = $state(false);
 
   async function load() {
     loading = true;
     try {
-      const [passkeyResult, sessionResult, accountResult] = await Promise.all([
+      const [passkeyResult, sessionResult] = await Promise.all([
         authClient.passkey.listUserPasskeys(),
         authClient.listSessions(),
-        authClient.listAccounts(),
       ]);
       if (passkeyResult.data) passkeys = passkeyResult.data;
       if (sessionResult.data) sessions = sessionResult.data;
-      if (accountResult.data)
-        hasPassword = accountResult.data.some(
-          (account) => account.providerId === "credential",
-        );
-      if (passkeyResult.error || sessionResult.error || accountResult.error)
+      if (passkeyResult.error || sessionResult.error)
         message = "계정 정보를 모두 불러오지 못했습니다.";
     } catch {
       message = "계정 정보를 불러오지 못했습니다. 다시 시도해 주세요.";
     } finally {
       loading = false;
-    }
-  }
-
-  async function changePassword() {
-    if (newPassword !== confirmPassword) {
-      message = "새 비밀번호가 서로 일치하지 않습니다.";
-      return;
-    }
-    changingPassword = true;
-    try {
-      const result = await authClient.changePassword({
-        currentPassword,
-        newPassword,
-        revokeOtherSessions: revokeOthers,
-      });
-      if (result.error) {
-        message = result.error.message || "비밀번호를 변경하지 못했습니다.";
-        return;
-      }
-      currentPassword = newPassword = confirmPassword = "";
-      await load();
-      message = "비밀번호를 변경했습니다.";
-    } catch {
-      message = "비밀번호를 변경하지 못했습니다.";
-    } finally {
-      changingPassword = false;
     }
   }
 
@@ -167,56 +130,10 @@
             <h2 id="password-heading">비밀번호</h2>
             <p>로그인에 사용하는 비밀번호를 변경합니다.</p>
           </div>
+          <a class="change-password-link" href="/change-password">
+            비밀번호 변경
+          </a>
         </div>
-        {#if hasPassword}
-          <form
-            class="password-form"
-            onsubmit={(event) => {
-              event.preventDefault();
-              void changePassword();
-            }}
-          >
-            <label>
-              현재 비밀번호<input
-                type="password"
-                bind:value={currentPassword}
-                autocomplete="current-password"
-                required
-              />
-            </label>
-            <label>
-              새 비밀번호<input
-                type="password"
-                bind:value={newPassword}
-                autocomplete="new-password"
-                minlength="8"
-                required
-              />
-            </label>
-            <label>
-              새 비밀번호 확인<input
-                type="password"
-                bind:value={confirmPassword}
-                autocomplete="new-password"
-                minlength="8"
-                required
-              />
-            </label>
-            <label class="revoke-option">
-              <input type="checkbox" bind:checked={revokeOthers} />
-              다른 기기에서 로그아웃
-            </label>
-            <button disabled={changingPassword}>
-              {changingPassword ? "변경 중…" : "비밀번호 변경"}
-            </button>
-          </form>
-        {:else if hasPassword === false}
-          <p class="empty-state">
-            비밀번호가 설정되지 않은 계정입니다. 연결된 로그인 방법을 이용해 주세요.
-          </p>
-        {:else}
-          <p class="empty-state">비밀번호 설정 여부를 확인하지 못했습니다.</p>
-        {/if}
       </section>
 
       <section class="panel" aria-labelledby="passkeys-heading">
@@ -416,24 +333,18 @@
     font-size: var(--font-size-md);
     font-weight: 600;
   }
-  .password-form {
-    display: grid;
-    max-width: 420px;
-    gap: 10px;
-  }
-  .password-form label {
-    margin: 0;
+  .change-password-link {
+    flex: 0 0 auto;
+    padding: 7px 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
     font-size: var(--font-size-md);
     font-weight: 600;
+    text-decoration: none;
   }
-  .password-form .revoke-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 400;
-  }
-  .revoke-option input {
-    min-height: auto;
+  .change-password-link:hover {
+    background: var(--surface-hover);
   }
   .delete-confirmation {
     padding-top: 4px;

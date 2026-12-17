@@ -1,6 +1,9 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
-  import { renderTurnstile } from "../../lib/features/auth/turnstile";
+  import {
+    renderTurnstile,
+    resetTurnstile,
+  } from "../../lib/features/auth/turnstile";
   import { onMount } from "svelte";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
@@ -12,6 +15,7 @@
   let token = $state("");
   let success = $state(false);
   let widget: HTMLDivElement;
+  let widgetId = "";
   onMount(() => {
     void setup();
   });
@@ -21,7 +25,7 @@
       return;
     }
     try {
-      await renderTurnstile(widget, {
+      widgetId = await renderTurnstile(widget, {
         sitekey: data.siteKey,
         size: "normal",
         callback: (v: string) => (token = v),
@@ -49,6 +53,9 @@
     } catch (e) {
       message = e instanceof Error ? e.message : "가입에 실패했습니다.";
     } finally {
+      // Turnstile 토큰은 한 번만 쓸 수 있다.
+      token = "";
+      resetTurnstile(widgetId);
       busy = false;
     }
   }

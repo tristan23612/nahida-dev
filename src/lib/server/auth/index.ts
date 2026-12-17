@@ -68,6 +68,7 @@ export function getAuth() {
           "/request-password-reset",
           "/sign-in/passkey",
           "/sign-in/social",
+          "/change-password",
         ],
       }),
     ],

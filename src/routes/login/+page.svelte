@@ -1,6 +1,9 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
-  import { renderTurnstile } from "../../lib/features/auth/turnstile";
+  import {
+    renderTurnstile,
+    resetTurnstile,
+  } from "../../lib/features/auth/turnstile";
   import { page } from "$app/state";
   import { onMount } from "svelte";
   import type { PageProps } from "./$types";
@@ -11,6 +14,12 @@
   let busy = $state(false);
   let captchaToken = $state("");
   let widget: HTMLDivElement;
+  let widgetId = "";
+  // Turnstile 토큰은 한 번만 쓸 수 있으므로 요청 후 다시 발급받는다.
+  function refreshCaptcha() {
+    captchaToken = "";
+    resetTurnstile(widgetId);
+  }
   function safeNext(): string {
     const value = page.url.searchParams.get("returnTo");
     return value && value.startsWith("/") && !value.startsWith("//")
@@ -24,7 +33,7 @@
       return;
     }
     try {
-      await renderTurnstile(widget, {
+      widgetId = await renderTurnstile(widget, {
         sitekey,
         size: "normal",
         callback: (token: string) => (captchaToken = token),
@@ -49,22 +58,29 @@
     } catch (e) {
       message = e instanceof Error ? e.message : "로그인에 실패했습니다.";
     } finally {
+      refreshCaptcha();
       busy = false;
     }
   }
   async function github() {
-    await authClient.signIn.social({
+    const r = await authClient.signIn.social({
       provider: "github",
       callbackURL: safeNext(),
       fetchOptions: { headers: { "x-captcha-response": captchaToken } },
     });
+    if (r.error) {
+      message = r.error.message || "GitHub 로그인에 실패했습니다.";
+      refreshCaptcha();
+    }
   }
   async function passkeyLogin() {
     const r = await authClient.signIn.passkey({
       fetchOptions: { headers: { "x-captcha-response": captchaToken } },
     });
-    if (r.error) message = r.error.message || "패스키 로그인에 실패했습니다.";
-    else window.location.assign(safeNext());
+    if (r.error) {
+      message = r.error.message || "패스키 로그인에 실패했습니다.";
+      refreshCaptcha();
+    } else window.location.assign(safeNext());
   }
 </script>
 
