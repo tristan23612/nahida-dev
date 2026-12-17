@@ -1,37 +1,39 @@
 {
-	"name": "nahida-dev",
-	"version": "0.0.1",
-	"private": true,
-	"type": "module",
-	"imports": {
-		"#lib": "./src/lib/index.js",
-		"#lib/*": "./src/lib/*"
-	},
-	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "npm run build && wrangler dev",
-		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"deploy": "npm run build && cf deploy --prebuilt --force",
-		"deploy:cron": "cd cron && wrangler deploy --config wrangler.jsonc",
-		"cf-typegen": "wrangler types"
-	},
-	"devDependencies": {
-		"@sveltejs/adapter-cloudflare": "^10.0.0",
-		"@sveltejs/kit": "^3.2.0",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"cf": "^1.1.0",
-		"svelte": "^5.57.3",
-		"svelte-check": "^4.7.8",
-		"typescript": "^6.0.3",
-		"vite": "^8.3.8",
-		"wrangler": "^4.173.1"
-	},
-	"dependencies": {
-		"@better-auth/passkey": "^1.7.30",
-		"better-auth": "^1.7.30",
-		"node-html-parser": "^9.0.21"
-	}
+  "name": "nahida-dev",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "npm run build && wrangler dev",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "deploy": "npm run build && cf deploy --prebuilt --force",
+    "deploy:cron": "cd cron && wrangler deploy --config wrangler.jsonc",
+    "cf-typegen": "wrangler types"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-cloudflare": "^10.0.0",
+    "@sveltejs/kit": "^3.2.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "cf": "^1.1.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "^1.7.30",
+    "better-auth": "^1.7.30",
+    "node-html-parser": "^9.0.21"
+  }
 }

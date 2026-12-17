@@ -1,7 +1,36 @@
 <script lang="ts">
-import { authClient } from '../../lib/features/auth/client';
-import { page } from '$app/state';
-let password=$state('');let message=$state('');let busy=$state(false);
-async function submit(){busy=true;const token=page.url.searchParams.get('token')||'';const r=await authClient.resetPassword({newPassword:password,token});message=r.error?.message||'비밀번호를 재설정했습니다. 로그인해 주세요.';busy=false}
+  import { authClient } from "../../lib/features/auth/client";
+  import { page } from "$app/state";
+  let password = $state("");
+  let message = $state("");
+  let busy = $state(false);
+  async function submit() {
+    busy = true;
+    const token = page.url.searchParams.get("token") || "";
+    const r = await authClient.resetPassword({ newPassword: password, token });
+    message = r.error?.message || "비밀번호를 재설정했습니다. 로그인해 주세요.";
+    busy = false;
+  }
 </script>
-<svelte:head><title>새 비밀번호 설정 | Nahida Dev</title></svelte:head><section class="auth-card"><h1>새 비밀번호 설정</h1><form onsubmit={(e)=>{e.preventDefault();submit()}}><label>새 비밀번호<input type="password" bind:value={password} minlength="8" autocomplete="new-password" required/></label><button disabled={busy}>비밀번호 변경</button></form>{#if message}<p role="status">{message}</p>{/if}<a href="/login">로그인</a></section>
+
+<svelte:head><title>새 비밀번호 설정 | Nahida Dev</title></svelte:head>
+<section class="auth-card">
+  <h1>새 비밀번호 설정</h1>
+  <form
+    onsubmit={(e) => {
+      e.preventDefault();
+      submit();
+    }}
+  >
+    <label>
+      새 비밀번호<input
+        type="password"
+        bind:value={password}
+        minlength="8"
+        autocomplete="new-password"
+        required
+      />
+    </label><button disabled={busy}>비밀번호 변경</button>
+  </form>
+  {#if message}<p role="status">{message}</p>{/if}<a href="/login">로그인</a>
+</section>

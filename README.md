@@ -17,10 +17,10 @@ SvelteKit 3, Svelte 5, TypeScript, Better Auth, Cloudflare Workers를 사용합�
 
 `cloudflare.config.ts`와 `wrangler.jsonc`는 아래 기존 리소스를 사용하도록 설정되어 있습니다.
 
-| Binding | Cloudflare 리소스 | 용도 |
-| --- | --- | --- |
-| `DB` | `nahida-dev-db` | `archive_data`와 계정·세션·관리자 데이터 |
-| `KV` | `nahida-dev-archive-data-kv` | `snapshot`, `refresh-status` |
+| Binding | Cloudflare 리소스            | 용도                                     |
+| ------- | ---------------------------- | ---------------------------------------- |
+| `DB`    | `nahida-dev-db`              | `archive_data`와 계정·세션·관리자 데이터 |
+| `KV`    | `nahida-dev-archive-data-kv` | `snapshot`, `refresh-status`             |
 
 현재 `nahida-dev-db`에는 기존 아카이브 기록을 `archive_data`로 가져왔고, 계정 및 관리자 테이블 마이그레이션도 적용했습니다. 새 환경을 만들 때는 D1을 확인한 뒤 다음을 실행합니다.
 
@@ -42,26 +42,26 @@ npx.cmd wrangler d1 migrations apply nahida-dev-db --remote
 
 Cloudflare Worker의 Variables and Secrets에 일반 변수로 등록합니다.
 
-| 이름 | 값 |
-| --- | --- |
-| `BETTER_AUTH_URL` | 앱의 실제 HTTPS origin. 예: `https://nahida-dev.<계정>.workers.dev` |
-| `GITHUB_CLIENT_ID` | GitHub OAuth App의 Client ID |
-| `RESEND_FROM` | Resend에서 검증한 발신 주소 |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile Site Key |
-| `GALLERIES_JSON` | 수집 갤러리 설정. 기본값은 `[{"id":"onshinproject","path":"mgallery"}]` |
-| `MAX_CRAWL_PAGES` | 갱신 시 확인할 최대 페이지 수. 기본값 `20` |
+| 이름                        | 값                                                                      |
+| --------------------------- | ----------------------------------------------------------------------- |
+| `BETTER_AUTH_URL`           | 앱의 실제 HTTPS origin. 예: `https://nahida-dev.<계정>.workers.dev`     |
+| `GITHUB_CLIENT_ID`          | GitHub OAuth App의 Client ID                                            |
+| `RESEND_FROM`               | Resend에서 검증한 발신 주소                                             |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile Site Key                                                      |
+| `GALLERIES_JSON`            | 수집 갤러리 설정. 기본값은 `[{"id":"onshinproject","path":"mgallery"}]` |
+| `MAX_CRAWL_PAGES`           | 갱신 시 확인할 최대 페이지 수. 기본값 `20`                              |
 
 ### 앱 Secrets
 
 Cloudflare에서 **Secret** 유형으로 등록합니다. 값은 저장소에 올리거나 공유하지 마세요.
 
-| 이름 | 용도 |
-| --- | --- |
-| `AUTH_SECRET` | Better Auth 서명·암호화 키. 무작위 값, 최소 32자 |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth App의 Client Secret |
-| `RESEND_API_KEY` | 인증 메일 전송 |
-| `TURNSTILE_SECRET_KEY` | Turnstile 서버 검증 |
-| `DC_USER_ID`, `DC_PASSWORD` | 아카이브 수집 로그인 |
+| 이름                        | 용도                                             |
+| --------------------------- | ------------------------------------------------ |
+| `AUTH_SECRET`               | Better Auth 서명·암호화 키. 무작위 값, 최소 32자 |
+| `GITHUB_CLIENT_SECRET`      | GitHub OAuth App의 Client Secret                 |
+| `RESEND_API_KEY`            | 인증 메일 전송                                   |
+| `TURNSTILE_SECRET_KEY`      | Turnstile 서버 검증                              |
+| `DC_USER_ID`, `DC_PASSWORD` | 아카이브 수집 로그인                             |
 
 GitHub OAuth callback은 다음 주소입니다.
 

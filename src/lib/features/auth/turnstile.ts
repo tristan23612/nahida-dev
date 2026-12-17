@@ -1,8 +1,8 @@
 type TurnstileRenderOptions = {
   sitekey: string;
-  size: 'normal';
+  size: "normal";
   callback: (token: string) => void;
-  'expired-callback': () => void;
+  "expired-callback": () => void;
 };
 
 type TurnstileApi = {
@@ -22,16 +22,17 @@ function loadTurnstileApi(): Promise<TurnstileApi> {
   if (turnstileApiPromise) return turnstileApiPromise;
 
   turnstileApiPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    const script = document.createElement("script");
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
     script.onload = () => {
       if (window.turnstile) resolve(window.turnstile);
-      else reject(new Error('Turnstile를 불러오지 못했습니다.'));
+      else reject(new Error("Turnstile를 불러오지 못했습니다."));
     };
     script.onerror = () => {
       turnstileApiPromise = undefined;
-      reject(new Error('Turnstile를 불러오지 못했습니다.'));
+      reject(new Error("Turnstile를 불러오지 못했습니다."));
     };
     document.head.appendChild(script);
   });
@@ -41,7 +42,7 @@ function loadTurnstileApi(): Promise<TurnstileApi> {
 
 export async function renderTurnstile(
   container: HTMLElement,
-  options: TurnstileRenderOptions
+  options: TurnstileRenderOptions,
 ): Promise<string> {
   const turnstile = await loadTurnstileApi();
   return turnstile.render(container, options);
