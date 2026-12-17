@@ -48,6 +48,7 @@
     const dateIndex = snapshot.columns.findIndex((name) => /date|time|날짜|일시|시간/i.test(name));
     return anchor.row[dateIndex >= 0 ? dateIndex : 1] || '날짜 미상';
   });
+  const statusLabel = $derived(({ completed: '완료', failed: '실패', running: '실행 중', queued: '대기 중' } as Record<string, string>)[status?.state] || '기록 없음');
 
   async function load() {
     loading = !snapshot;
@@ -207,7 +208,7 @@
       <p class="access-login"><a href={'/login?returnTo=' + encodeURIComponent(page.url.pathname + page.url.search)}>로그인</a><span aria-hidden="true">·</span><button class="text-button" onclick={load}>다시 시도</button></p>
     </div>
   {:else}
-    {#if status}<div class="status" data-state={status.state}><span class="status-dot"></span>{status.message || `최근 갱신 상태: ${status.state || '기록 없음'}`}{#if status.startedAt}<span class="status-time">{new Date(status.startedAt).toLocaleString('ko-KR')}</span>{/if}</div>{/if}
+    {#if status}<div class="status" data-state={status.state}><span class="status-badge" data-state={status.state}>{statusLabel}</span><span class="status-message">{status.message || `최근 갱신 상태: ${statusLabel}`}</span>{#if status.startedAt}<span class="status-time">{new Date(status.startedAt).toLocaleString('ko-KR')}</span>{/if}</div>{/if}
     <div class="search" class:context-mode={context} role="group" aria-label="아카이브 검색 및 보기">
       <div class="scope-picker">
         <button id="scope-toggle" class="scope-toggle" type="button" aria-label="검색 범위" aria-haspopup="listbox" aria-expanded={scopeOpen} onclick={() => { scopeOpen = !scopeOpen; activeOption = 0; }} onkeydown={handleScopeKeydown}>
@@ -281,12 +282,10 @@
   .gallery-tabs button:hover { background: var(--surface-hover); }
   .gallery-tabs button.active { border-bottom-color: #fd8c73; color: var(--text); font-weight: 650; }
   .gallery-tabs[inert] { opacity: .48; }
-  .status { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
-  .status-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--text-muted); }
-  .status[data-state="failed"] .status-dot { background: var(--danger); }
-  .status[data-state="running"] .status-dot, .status[data-state="queued"] .status-dot { background: var(--accent); }
-  .status[data-state="completed"] .status-dot { background: var(--success); }
-  .status-time { margin-left: auto; white-space: nowrap; }
+  .status { display: flex; min-width: 0; align-items: center; gap: 10px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
+  .status-badge { flex: 0 0 auto; }
+  .status-message { min-width: 0; overflow-wrap: anywhere; }
+  .status-time { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
   .table-wrap { overflow: auto; border-radius: 8px; }
   table { min-width: 1200px; table-layout: fixed; }
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
@@ -322,8 +321,9 @@
     .copy-button { width: 68px; padding: 6px 4px; font-size: var(--font-size-xs); }
     .context-open, .context-back { width: 120px; padding: 6px 4px; font-size: var(--font-size-xs); }
     .search-context { padding: 0 2px; }
-    .status { align-items: start; flex-wrap: wrap; }
-    .status-time { width: calc(100% - 16px); min-width: 0; margin-left: 16px; white-space: normal; overflow-wrap: anywhere; }
+    .status { align-items: flex-start; flex-wrap: wrap; }
+    .status-message { flex: 1 1 calc(100% - 110px); }
+    .status-time { flex-basis: 100%; margin-left: 0; white-space: normal; overflow-wrap: anywhere; }
     .access-panel { margin: 28px auto; padding: 22px; }
   }
   @media (max-width: 380px) {
