@@ -83,20 +83,15 @@
           <table>
             <thead>
               <tr>
-                <th>작업</th><th>상태</th><th>시작</th><th>완료</th><th>
+                <th>작업</th><th>시작</th><th>완료</th><th>
                   실행 주체
-                </th><th>요약</th>
+                </th><th>요약</th><th class="history-state">상태</th>
               </tr>
             </thead>
             <tbody>
               {#each history as item (item.id)}
                 <tr>
                   <td>{item.job_type}</td>
-                  <td>
-                    <span class="status-badge" data-state={item.state}>
-                      {stateLabel(item.state, item.state || "미기록")}
-                    </span>
-                  </td>
                   <td>{new Date(item.started_at).toLocaleString("ko-KR")}</td>
                   <td>
                     {item.finished_at
@@ -105,6 +100,11 @@
                   </td>
                   <td>{item.actor || "—"}</td>
                   <td class="history-summary">{item.summary || "—"}</td>
+                  <td class="history-state">
+                    <span class="status-badge" data-state={item.state}>
+                      {stateLabel(item.state, item.state || "미기록")}
+                    </span>
+                  </td>
                 </tr>
               {/each}
             </tbody>
@@ -160,6 +160,9 @@
   }
   .admin-history-table td {
     vertical-align: middle;
+  }
+  .admin-history-table .history-state {
+    text-align: right;
   }
   .history-summary {
     min-width: 200px;
