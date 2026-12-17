@@ -282,10 +282,10 @@
   .gallery-tabs button:hover { background: var(--surface-hover); }
   .gallery-tabs button.active { border-bottom-color: #fd8c73; color: var(--text); font-weight: 650; }
   .gallery-tabs[inert] { opacity: .48; }
-  .status { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
-  .status-badge { flex: 0 0 auto; }
-  .status-message { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
-  .status-time { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; }
+  .status { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "badge message time"; align-items: center; gap: 8px 10px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-muted); border-radius: 7px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--font-size-sm); }
+  .status-badge { grid-area: badge; flex: 0 0 auto; }
+  .status-message { grid-area: message; min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+  .status-time { grid-area: time; justify-self: end; white-space: nowrap; }
   .table-wrap { overflow: auto; border-radius: 8px; }
   table { min-width: 1200px; table-layout: fixed; }
   th { position: sticky; z-index: 2; top: 0; border-bottom-color: var(--border); }
@@ -321,9 +321,8 @@
     .copy-button { width: 68px; padding: 6px 4px; font-size: var(--font-size-xs); }
     .context-open, .context-back { width: 120px; padding: 6px 4px; font-size: var(--font-size-xs); }
     .search-context { padding: 0 2px; }
-    .status { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
-    .status-message { align-self: center; }
-    .status-time { grid-column: 1 / -1; justify-self: start; white-space: normal; overflow-wrap: anywhere; }
+    .status { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "badge message" "time time"; align-items: center; }
+    .status-time { justify-self: start; white-space: normal; overflow-wrap: anywhere; }
     .access-panel { margin: 28px auto; padding: 22px; }
   }
   @media (max-width: 380px) {
