@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { page } from "$app/state";
+  import { stateLabel } from "../../lib/status";
 
   type Snapshot = {
     updatedAt?: string;
@@ -126,17 +127,7 @@
     );
     return anchor.row[dateIndex >= 0 ? dateIndex : 1] || "날짜 미상";
   });
-  const statusLabel = $derived(
-    (
-      {
-        success: "완료",
-        completed: "완료",
-        failed: "실패",
-        running: "진행 중",
-        queued: "대기 중",
-      } as Record<string, string>
-    )[status?.state] || "알 수 없음",
-  );
+  const statusLabel = $derived(stateLabel(status?.state, "알 수 없음"));
 
   async function load() {
     loading = !snapshot;

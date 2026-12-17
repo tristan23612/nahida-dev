@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import type { PageProps } from "./$types";
+  import { stateLabel } from "../../lib/status";
   let { data }: PageProps = $props();
   type JobHistory = {
     id: string;
@@ -12,17 +13,6 @@
     summary: string | null;
   };
   const history = $derived(data.history as JobHistory[]);
-
-  const stateLabel = (state: string | undefined) =>
-    ({
-      success: "완료",
-      completed: "완료",
-      failed: "실패",
-      running: "진행 중",
-      queued: "대기 중",
-    })[state || ""] ||
-    state ||
-    "미기록";
 </script>
 
 <svelte:head><title>관리자 개요 | Nahida Dev</title></svelte:head>
@@ -59,7 +49,7 @@
           class="status-badge"
           data-state={data.refresh?.state || "unknown"}
         >
-          {stateLabel(data.refresh?.state)}
+          {stateLabel(data.refresh?.state, data.refresh?.state || "미기록")}
         </span>
       </div>
       <p class="refresh-message">
@@ -104,7 +94,7 @@
                   <td>{item.job_type}</td>
                   <td>
                     <span class="status-badge" data-state={item.state}>
-                      {stateLabel(item.state)}
+                      {stateLabel(item.state, item.state || "미기록")}
                     </span>
                   </td>
                   <td>{new Date(item.started_at).toLocaleString("ko-KR")}</td>
@@ -174,10 +164,5 @@
   .history-summary {
     min-width: 200px;
     white-space: normal;
-  }
-  @media (max-width: 720px) {
-    .panel-heading .status-badge {
-      align-self: start;
-    }
   }
 </style>

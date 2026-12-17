@@ -114,7 +114,7 @@
           <h2 id="approval-heading">계정별 열람 승인</h2>
           <p>승인된 계정은 공유 토큰 없이 아카이브를 열람할 수 있습니다.</p>
         </div>
-        <span class="status-badge">{data.users.length}개 계정</span>
+        <span class="status-badge count">{data.users.length}개 계정</span>
       </div>
       {#if data.users.length}
         <div class="table-wrap approval-table">
