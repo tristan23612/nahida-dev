@@ -366,13 +366,13 @@
       </p>
     </div>
   {:else}
-    {#if status}<div class="status" data-state={status.state}>
+    {#if status}<div class="status">
         <span class="status-badge" data-state={status.state}>
           {statusLabel}
-        </span><span class="status-message">
-          {status.message || `최근 갱신 상태: ${statusLabel}`}
-        </span>{#if status.startedAt}<span class="status-time">
-            {new Date(status.startedAt).toLocaleString("ko-KR")}
+        </span>{#if status.message}<span class="status-message">
+            {status.message}
+          </span>{/if}{#if status.startedAt}<span class="status-time">
+            시작 {new Date(status.startedAt).toLocaleString("ko-KR")}
           </span>{/if}
       </div>{/if}
     <div
@@ -946,11 +946,14 @@
     }
     .status {
       grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas: "badge message" "time time";
+      grid-template-areas: "badge time" "message message";
       align-items: center;
     }
+    .status:not(:has(.status-message)) {
+      grid-template-areas: "badge time";
+    }
     .status-time {
-      justify-self: start;
+      justify-self: end;
       white-space: normal;
       overflow-wrap: anywhere;
     }
