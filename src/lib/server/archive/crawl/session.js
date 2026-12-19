@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { browserHeaders } from "./headers.js";
 const SIGN_ORIGIN = "https://sign.dcinside.com";
 
 function cookieAttributes(setCookie, requestUrl) {
@@ -110,10 +111,7 @@ export async function createAuthenticatedSession(env) {
   const redirectUrl = "https://www.dcinside.com/";
   const loginPageUrl = `${SIGN_ORIGIN}/login?s_url=${encodeURIComponent(redirectUrl)}`;
   const loginPage = await session.fetch(loginPageUrl, {
-    headers: {
-      Accept: "text/html,application/xhtml+xml",
-      "User-Agent": "Mozilla/5.0",
-    },
+    headers: browserHeaders(),
   });
   if (!loginPage.ok)
     throw new Error(`로그인 페이지 요청 실패 (HTTP ${loginPage.status})`);
@@ -142,13 +140,11 @@ export async function createAuthenticatedSession(env) {
   });
   const response = await session.fetch(`${SIGN_ORIGIN}/login/member_check`, {
     method: "POST",
-    headers: {
-      Accept: "text/html,application/xhtml+xml",
+    headers: browserHeaders({
       "Content-Type": "application/x-www-form-urlencoded",
       Origin: SIGN_ORIGIN,
       Referer: loginPageUrl,
-      "User-Agent": "Mozilla/5.0",
-    },
+    }),
     body: form.toString(),
   });
   const responseText = await response.text();
