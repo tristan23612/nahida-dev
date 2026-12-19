@@ -128,10 +128,19 @@ export async function createAuthenticatedSession(env) {
     throw new Error(
       "로그인 페이지에서 ci_t 값을 찾지 못했습니다. 로그인 양식이 변경되었을 수 있습니다.",
     );
+  // 로그인 페이지가 발급한 s_url은 이미 인코딩된 값이고, 서버는 그 값을 그대로 돌려받아야 통과시킨다.
+  const sUrlMatch =
+    loginHtml.match(
+      /<input\b[^>]*\bname=["']s_url["'][^>]*\bvalue=["']([^"']*)["']/i,
+    ) ||
+    loginHtml.match(
+      /<input\b[^>]*\bvalue=["']([^"']*)["'][^>]*\bname=["']s_url["']/i,
+    );
+  const sUrl = sUrlMatch?.[1] || redirectUrl;
 
   const form = new URLSearchParams({
     ci_t: ciToken,
-    s_url: redirectUrl,
+    s_url: sUrl,
     tieup: "",
     url: "",
     ssl: "Y",
@@ -148,6 +157,10 @@ export async function createAuthenticatedSession(env) {
     body: form.toString(),
   });
   const responseText = await response.text();
+  if (/잘못된 접근/.test(responseText))
+    throw new Error(
+      "DCInside 로그인 요청이 거절되었습니다(잘못된 접근). 로그인 양식이 변경되었을 수 있습니다.",
+    );
   const hasSessionCookie = [...session.cookies.values()].some((cookie) =>
     /sso_token|PHPSESSID|csid/i.test(cookie.name),
   );
