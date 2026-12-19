@@ -59,6 +59,7 @@
   let lockedMessage = $state(untrack(() => form?.message || ""));
   let captcha = $state("");
   let busy = $state(false);
+  let challenge = $state(false);
   let widgetEl = $state<HTMLDivElement>();
   let formEl = $state<HTMLFormElement>();
   // 토큰이 붙은 링크로 처음 들어온 경우에만 입력 없이 자동으로 확인한다.
@@ -266,12 +267,15 @@
       await renderTurnstile(widgetEl, {
         sitekey: siteKey,
         size: "normal",
-        appearance: "interaction-only",
+        // 자동 확인은 의심스러울 때만 보이고, 직접 입력할 때는 항상 보인다.
+        appearance: autoMode ? "interaction-only" : "always",
         callback: (value: string) => {
           captcha = value;
           if (autoMode) void submitVerified();
         },
         "expired-callback": () => (captcha = ""),
+        "before-interactive-callback": () => (challenge = true),
+        "after-interactive-callback": () => (challenge = false),
       });
     } catch {
       lockedMessage =
@@ -354,7 +358,11 @@
               spellcheck="false"
             />
           {/if}
-          <div class="turnstile" bind:this={widgetEl}></div>
+          <div
+            class="turnstile"
+            class:collapsed={autoMode && !challenge}
+            bind:this={widgetEl}
+          ></div>
           {#if autoMode}
             <span class="spinner" aria-hidden="true"></span>
           {:else}
@@ -910,6 +918,11 @@
   .turnstile {
     display: flex;
     justify-content: center;
+  }
+  /* 자동 확인 중에는 숨겨진 위젯이 자리를 차지하지 않게 접는다. */
+  .turnstile.collapsed {
+    height: 0;
+    overflow: hidden;
   }
   @keyframes scope-menu-in {
     from {
