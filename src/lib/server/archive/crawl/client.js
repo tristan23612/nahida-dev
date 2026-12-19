@@ -23,14 +23,30 @@ export async function createBlockListClient(env) {
       if (!response.ok) {
         let detail = "";
         if (response.status === 403) {
-          // 진단용: 쿠키 이름(값 제외)과 응답 앞부분만 남긴다.
+          // 진단용: 쿠키 이름(값 제외), 주요 헤더, 차단 페이지의 제목·코드·본문만 남긴다.
           const names = [...session.cookies.values()]
             .map((cookie) => cookie.name)
             .join(",");
-          const snippet = (await response.text())
+          const body = await response.text();
+          const stripped = body.replace(/<!--[\s\S]*?-->/g, "");
+          const title = stripped.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+          const code = stripped.match(/\b(?:Error\s*)?(10\d{2})\b/i)?.[1];
+          const ray = stripped.match(
+            /Ray ID:?\s*(?:<[^>]+>\s*)*([0-9a-f]{16})/i,
+          )?.[1];
+          const text = stripped
+            .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
             .replace(/\s+/g, " ")
-            .slice(0, 200);
-          detail = ` 쿠키:[${names}] 응답:${snippet}`;
+            .trim()
+            .slice(0, 500);
+          const headers = ["server", "cf-ray", "cf-mitigated", "content-type"]
+            .map((name) => `${name}=${response.headers.get(name) ?? "-"}`)
+            .join(" ");
+          detail =
+            ` 쿠키:[${names}] 헤더:[${headers}]` +
+            ` 제목:${(title || "-").replace(/\s+/g, " ").trim()}` +
+            ` 코드:${code || "-"} Ray:${ray || "-"} 본문:${text}`;
         }
         throw new Error(
           `${gallery.id} ${page}페이지 요청 실패 (HTTP ${response.status})${detail}`,
