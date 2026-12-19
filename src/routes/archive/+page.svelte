@@ -297,7 +297,7 @@
 <svelte:head>
   <title>차단 기록 아카이브 | Nahida Dev</title>
   <meta name="robots" content="noindex,nofollow" />
-  <meta name="referrer" content="no-referrer" />
+  <meta name="referrer" content="same-origin" />
 </svelte:head>
 <svelte:window onclick={closeScopeOnOutside} />
 
