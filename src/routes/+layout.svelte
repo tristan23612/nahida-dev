@@ -113,6 +113,7 @@
   <nav class:mobile-open={menuOpen} aria-label="주요 메뉴">
     {#each links as link}
       <a
+        data-sveltekit-reload={link.href === "/archive" ? "" : undefined}
         class:active={link.href === "/"
           ? page.url.pathname === "/"
           : page.url.pathname.startsWith(link.href)}

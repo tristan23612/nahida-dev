@@ -2,9 +2,14 @@ import { error } from "@sveltejs/kit";
 import { env } from "cloudflare:workers";
 import { REFRESH_STATUS_KEY, SNAPSHOT_KEY } from "./constants";
 
+/** 스냅샷 JSON 문자열. 아직 없으면 null. */
+export function readArchiveSnapshotRaw(): Promise<string | null> {
+  return env.KV.get(SNAPSHOT_KEY);
+}
+
 export async function readArchiveSnapshot(): Promise<string> {
-  const snapshot = await env.KV.get(SNAPSHOT_KEY);
-  if (snapshot === null) error(503, "Archive snapshot is not available.");
+  const snapshot = await readArchiveSnapshotRaw();
+  if (snapshot === null) error(503, "아직 스냅샷이 없습니다.");
   return snapshot;
 }
 

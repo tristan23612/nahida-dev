@@ -22,6 +22,23 @@ Authorization: Bearer nhd_<키 ID>.<비밀>
   "headers": ["갤러리", "닉네임", "식별코드", "게시글 / 댓글", "사유", "기간", "처리날짜", "처리자"],
   "rows": [ { "갤러리": "onshinproject", "닉네임": "...", ... } ]
 }`;
+  const dataExample = `GET /api/v1/archive/data?gallery=onshinproject
+Authorization: Bearer nhd_<키 ID>.<비밀>
+If-None-Match: "2026-12-19T12:00:00.000Z:onshinproject"   // 선택
+
+200  (변경이 없으면 304, 본문 없음)
+ETag: "2026-12-19T12:00:00.000Z:onshinproject"
+{
+  "updatedAt": "2026-12-19T12:00:00.000Z",
+  "columns": [...],
+  "rows": [ [갤러리, 닉네임, 식별코드, ...], ... ],   // 최신순
+  "ids": [ ... ]
+}`;
+  const statusExample = `GET /api/v1/archive/status
+Authorization: Bearer nhd_<키 ID>.<비밀>
+
+200
+{ ...마지막 갱신 상태... }   // 기록이 없으면 null`;
   const recordsExample = `POST /api/v1/archive/records?snapshot=true
 Authorization: Bearer nhd_<키 ID>.<비밀>
 Content-Type: application/json
@@ -75,7 +92,10 @@ Content-Type: application/json
           <tbody>
             <tr>
               <td><code>archive:read</code></td>
-              <td><code>GET latest</code>, <code>GET search</code></td>
+              <td>
+                <code>GET latest</code>, <code>GET search</code>,
+                <code>GET data</code>, <code>GET status</code>
+              </td>
             </tr>
             <tr>
               <td><code>archive:write</code></td>
@@ -113,6 +133,22 @@ Content-Type: application/json
         끝의 <code>+ IP</code>는 무시하고, IP 병기 기록도 함께 찾습니다.
       </p>
       <pre><code>{searchExample}</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>GET /api/v1/archive/data</h2>
+      <p>
+        웹 아카이브와 같은 전체 스냅샷을 돌려줍니다. <code>gallery</code>를 주면 해당
+        갤러리의 행만 돌려줍니다. 응답의 <code>ETag</code>를
+        <code>If-None-Match</code>로 보내면 변경이 없을 때 304를 받습니다.
+      </p>
+      <pre><code>{dataExample}</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>GET /api/v1/archive/status</h2>
+      <p>마지막 스냅샷 갱신 상태를 돌려줍니다.</p>
+      <pre><code>{statusExample}</code></pre>
     </section>
 
     <section class="panel">

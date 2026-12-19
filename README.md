@@ -6,15 +6,14 @@ SvelteKit 3, Svelte 5, TypeScript, Better Auth, Cloudflare Workers를 사용합�
 ## 페이지
 
 - `/`: 홈
-- `/archive`: 차단 기록, 갤러리별 보기, 열별 검색, 복사 및 기록 탐색
+- `/archive`: 차단 기록, 갤러리별 보기, 열별 검색, 복사 및 기록 탐색. 승인 계정·관리자가 아니면 공유 토큰 링크와 Turnstile 확인이 필요합니다.
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`: 이메일·비밀번호, GitHub, 패스키 인증
 - `/account`: 패스키, 로그인 기기, 계정 삭제
 - `/admin`: 관리자 대시보드와 최근 30일 작업 내역
 - `/admin/archive`: 열람 승인, 공유 토큰, 스냅샷 재생성
 - `/admin/api`: API 키 발급(권한 선택, 만료 선택)과 폐기
 - `/docs/api`: API 안내(인증, 엔드포인트, 오류, 모바일 수집 흐름)
-- `/api/archive/data`, `/api/archive/refresh-status`: 권한 또는 공유 토큰으로 보호되는 열람용 JSON API
-- `/api/v1/archive/latest`, `/search`, `/records`: API 키(`Authorization: Bearer`)로 보호되는 업로드·조회 API
+- `/api/v1/archive/latest`, `/search`, `/data`, `/status`, `/records`: API 키(`Authorization: Bearer`)로 보호되는 업로드·조회 API
 
 ## Cloudflare 리소스
 
@@ -70,7 +69,14 @@ GitHub OAuth callback은 다음 주소입니다.
 ${BETTER_AUTH_URL}/api/auth/callback/github
 ```
 
-Turnstile은 회원가입·로그인·비밀번호 재설정·비밀번호 변경 같은 계정 인증에 적용합니다. 아카이브 조회와 `/api/v1/` API에는 적용하지 않습니다. 앱이 API 키로 접근하므로 이후 Turnstile을 추가하더라도 Bearer 키 요청은 면제해야 합니다.
+Turnstile은 회원가입·로그인·비밀번호 재설정·비밀번호 변경 같은 계정 인증과 `/archive` 공유 토큰 열람에 적용합니다. `/api/v1/` API에는 적용하지 않으며 Bearer 키 요청은 면제합니다. 위젯 모드는 Managed 또는 Non-interactive여야 하고(Invisible 불가) `nahida.dev`가 허용 호스트에 있어야 합니다.
+
+### 아카이브 열람 흐름
+
+- 관리자와 열람 승인 계정은 Turnstile 없이 열람합니다.
+- 그 외에는 `/archive?token=<공유 토큰>` 링크로 들어오면 전체 화면 확인 페이지에서 Turnstile을 자동 검증하고, 의심스러울 때만 챌린지를 띄웁니다. 통과하면 12시간짜리 접근 쿠키(`archive_access`, `/archive` 경로)를 발급합니다.
+- 공유 토큰을 바꾸면 쿠키가 모두 무효가 됩니다.
+- 데이터는 서버 `load`로만 내려가며 새로고침 버튼과 폴링은 없습니다. `/archive`의 `__data.json` 요청은 404로 막습니다.
 
 ## 아카이브 업로드 API
 
@@ -124,6 +130,6 @@ npm run build
 ## 데이터 및 운영 정책
 
 - 조회 API 응답은 캐시하지 않습니다. KV 스냅샷은 수집 성공 후 갱신합니다.
-- 공유 토큰은 URL 쿼리에 유지되며 서버 세션이나 쿠키로 저장하지 않습니다.
+- 공유 토큰은 검증 후 서명된 접근 쿠키로 대체되며 서버 세션에는 저장하지 않습니다.
 - 관리자 작업 이력은 최근 30일만 보관합니다.
 - 계정 삭제는 즉시 처리됩니다.

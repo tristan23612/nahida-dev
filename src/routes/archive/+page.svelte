@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
-  import { page } from "$app/state";
+  import { onMount, tick, untrack } from "svelte";
+  import type { PageProps } from "./$types";
   import { stateLabel } from "../../lib/status";
+  import { renderTurnstile } from "../../lib/features/auth/turnstile";
 
   type Snapshot = {
     updatedAt?: string;
@@ -33,14 +34,37 @@
     returnState: ReturnState;
   };
 
-  let snapshot = $state<Snapshot | null>(null);
-  let status = $state<any>(null);
-  let loading = $state(true);
+  let { data, form }: PageProps = $props();
+  const snapshot = $derived<Snapshot | null>(
+    data.state === "granted" && data.snapshotJson
+      ? JSON.parse(data.snapshotJson)
+      : null,
+  );
+  const status = $derived<any>(data.state === "granted" ? data.status : null);
+  const sortedGalleries = (rows: string[][]) =>
+    [...new Set(rows.map((row) => row[0]).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }),
+    );
   let message = $state("");
   let query = $state("");
-  let inputToken = $state(page.url.searchParams.get("token") || "");
-  let tokenInvalid = $state(false);
-  let gallery = $state("");
+  let gallery = $state(
+    untrack(() => sortedGalleries(snapshot?.rows || [])[0] ?? ""),
+  );
+  // 잠금 화면(Turnstile 확인)
+  let tokenValue = $state(
+    untrack(() =>
+      data.state === "locked" ? data.token || form?.token || "" : "",
+    ),
+  );
+  let lockedMessage = $state(untrack(() => form?.message || ""));
+  let captcha = $state("");
+  let busy = $state(false);
+  let widgetEl = $state<HTMLDivElement>();
+  let formEl = $state<HTMLFormElement>();
+  // 토큰이 붙은 링크로 처음 들어온 경우에만 입력 없이 자동으로 확인한다.
+  const autoMode = untrack(
+    () => data.state === "locked" && !!data.token && !form,
+  );
   let scope = $state("all");
   let limit = $state(100);
   let selectedId = $state<number | null>(null);
@@ -50,7 +74,6 @@
   const columnRatios = [3, 3, 6, 3, 2, 4, 4];
   const totalColumnRatio = columnRatios.reduce((sum, ratio) => sum + ratio, 0);
 
-  const token = $derived(page.url.searchParams.get("token") || "");
   const allRows = $derived<ArchiveRow[]>(
     (snapshot?.rows || []).map((row, sourceIndex) => ({
       row,
@@ -130,72 +153,6 @@
   });
   const statusLabel = $derived(stateLabel(status?.state, "알 수 없음"));
 
-  async function load() {
-    loading = !snapshot;
-    message = "";
-    try {
-      const suffix = token ? "?token=" + encodeURIComponent(token) : "";
-      const [dataResponse, statusResponse] = await Promise.all([
-        fetch("/api/archive/data" + suffix, { cache: "no-store" }),
-        fetch("/api/archive/refresh-status" + suffix, { cache: "no-store" }),
-      ]);
-      if (!dataResponse.ok) {
-        tokenInvalid =
-          !!token &&
-          (dataResponse.status === 401 || dataResponse.status === 403);
-        message =
-          tokenInvalid
-            ? "열람 토큰이 올바르지 않거나 변경되었습니다. 최신 토큰을 확인하세요."
-            : dataResponse.status === 401
-            ? "열람 토큰을 입력하거나 승인된 계정으로 로그인하세요."
-            : dataResponse.status === 403
-              ? "계정에 아카이브 열람 승인이 필요합니다."
-              : dataResponse.status === 429
-                ? "요청이 많습니다. 잠시 후 다시 시도하세요."
-                : dataResponse.status === 503
-                  ? "아직 스냅샷이 없습니다. 관리자에게 초기 스냅샷 생성을 요청하세요."
-                  : "아카이브를 불러오지 못했습니다.";
-        snapshot = null;
-        context = null;
-        return;
-      }
-      const nextSnapshot = (await dataResponse.json()) as Snapshot;
-      snapshot = nextSnapshot;
-      tokenInvalid = false;
-      const nextGalleries = [
-        ...new Set(nextSnapshot.rows.map((row) => row[0]).filter(Boolean)),
-      ].sort((a, b) =>
-        a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }),
-      );
-      if (!gallery || !nextGalleries.includes(gallery))
-        gallery = nextGalleries[0] || "";
-      status = statusResponse.ok ? await statusResponse.json() : null;
-      limit = Math.max(100, limit);
-      if (context) {
-        const target = allRows.find((item) => item.id === context?.targetId);
-        const rows = allRows.filter((item) => item.row[0] === context?.gallery);
-        const targetPosition = rows.findIndex(
-          (item) => item.id === context?.targetId,
-        );
-        if (target && targetPosition >= 0) {
-          const before = context.targetPosition - context.start;
-          const after = context.end - context.targetPosition - 1;
-          context = {
-            ...context,
-            rows,
-            targetPosition,
-            start: Math.max(0, targetPosition - before),
-            end: Math.min(rows.length, targetPosition + after + 1),
-          };
-        } else context = null;
-      }
-    } catch {
-      message = "일시적인 오류가 발생했습니다. 다시 시도하세요.";
-    } finally {
-      loading = false;
-    }
-  }
-
   function closeScopeOnOutside(event: MouseEvent) {
     if (
       scopeOpen &&
@@ -203,18 +160,6 @@
       !event.target.closest(".scope-picker")
     )
       scopeOpen = false;
-  }
-
-  function submitToken(event: SubmitEvent) {
-    event.preventDefault();
-    const value = inputToken.trim();
-    if (!/^[A-Za-z0-9]{1,512}$/.test(value)) {
-      message = "토큰은 영문자와 숫자만 입력할 수 있습니다.";
-      return;
-    }
-    const url = new URL(location.href);
-    url.searchParams.set("token", value);
-    location.assign(url);
   }
 
   async function copy() {
@@ -314,10 +259,38 @@
     limit = 100;
   }
 
+  async function startTurnstile(siteKey: string) {
+    await tick();
+    if (!widgetEl) return;
+    try {
+      await renderTurnstile(widgetEl, {
+        sitekey: siteKey,
+        size: "normal",
+        appearance: "interaction-only",
+        callback: (value: string) => {
+          captcha = value;
+          if (autoMode) void submitVerified();
+        },
+        "expired-callback": () => (captcha = ""),
+      });
+    } catch {
+      lockedMessage =
+        "Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.";
+    }
+  }
+
+  async function submitVerified() {
+    await tick();
+    formEl?.requestSubmit();
+  }
+
   onMount(() => {
-    void load();
-    const timer = setInterval(() => void load(), 60000);
-    return () => clearInterval(timer);
+    if (data.state !== "locked") return;
+    if (!data.siteKey) {
+      lockedMessage = "Turnstile 공개 키 설정이 필요합니다.";
+      return;
+    }
+    void startTurnstile(data.siteKey);
   });
 </script>
 
@@ -341,38 +314,71 @@
       </span>{/if}
   </div>
 
-  {#if loading}
-    <div class="loading-state" role="status">
-      <span class="spinner"></span>기록을 불러오는 중…
+  {#if data.state === "locked"}
+    <div class="verify-screen">
+      <div class="access-panel" class:verifying={autoMode}>
+        <div class="lock-icon" aria-hidden="true">⌑</div>
+        <h2>{autoMode ? "보안 확인 중…" : "아카이브 열기"}</h2>
+        {#if autoMode}
+          <p class:token-error={!!lockedMessage} role="status">
+            {lockedMessage ||
+              "잠시만 기다려 주세요. 확인이 끝나면 자동으로 열립니다."}
+          </p>
+        {:else}
+          <p class:token-error={!!lockedMessage} role="status">
+            {lockedMessage ||
+              (data.loggedIn
+                ? "이 계정은 아직 열람이 승인되지 않았습니다. 열람 토큰으로 열 수 있습니다."
+                : "열람 토큰을 입력하거나 승인된 계정으로 로그인하세요.")}
+          </p>
+        {/if}
+        <form
+          bind:this={formEl}
+          method="POST"
+          action="?/unlock"
+          onsubmit={() => (busy = true)}
+        >
+          <input type="hidden" name="cf-turnstile-response" value={captcha} />
+          {#if autoMode}
+            <input type="hidden" name="token" value={tokenValue} />
+          {:else}
+            <label for="archive-token">열람 토큰</label><input
+              id="archive-token"
+              name="token"
+              bind:value={tokenValue}
+              aria-invalid={form?.code === "token"}
+              pattern="[A-Za-z0-9]+"
+              maxlength="512"
+              required
+              autocomplete="off"
+              spellcheck="false"
+            />
+          {/if}
+          <div class="turnstile" bind:this={widgetEl}></div>
+          {#if autoMode}
+            <span class="spinner" aria-hidden="true"></span>
+          {:else}
+            <button disabled={!captcha || busy}>토큰으로 열기</button>
+          {/if}
+        </form>
+        {#if autoMode}
+          {#if lockedMessage}
+            <p class="access-login">
+              <a href="/archive" data-sveltekit-reload>직접 입력하기</a>
+            </p>
+          {/if}
+        {:else}
+          <p class="access-login">
+            <a href="/login?returnTo=%2Farchive">로그인</a>
+          </p>
+        {/if}
+      </div>
     </div>
   {:else if !snapshot}
     <div class="access-panel">
       <div class="lock-icon" aria-hidden="true">⌑</div>
-      <h2>아카이브 열기</h2>
-      <p class:token-error={tokenInvalid} role="status">{message}</p>
-      <form onsubmit={submitToken}>
-        <label for="archive-token">열람 토큰</label><input
-          id="archive-token"
-          bind:value={inputToken}
-          aria-invalid={tokenInvalid}
-          oninput={() => (tokenInvalid = false)}
-          autocomplete="off"
-          spellcheck="false"
-        /><button>토큰으로 열기</button>
-      </form>
-      <p class="access-login">
-        <a
-          href={"/login?returnTo=" +
-            encodeURIComponent(page.url.pathname + page.url.search)}
-        >
-          로그인
-        </a><span aria-hidden="true">·</span><button
-          class="text-button"
-          onclick={load}
-        >
-          다시 시도
-        </button>
-      </p>
+      <h2>아직 스냅샷이 없습니다</h2>
+      <p>관리자에게 스냅샷 생성을 요청하세요.</p>
     </div>
   {:else}
     {#if status}<div class="status">
@@ -824,14 +830,6 @@
     color: var(--text-muted);
     font-size: var(--font-size-sm);
   }
-  .loading-state {
-    display: flex;
-    min-height: 220px;
-    align-items: center;
-    justify-content: center;
-    gap: 11px;
-    color: var(--text-muted);
-  }
   .spinner {
     width: 18px;
     height: 18px;
@@ -897,8 +895,21 @@
     gap: 10px;
     margin-bottom: 0;
   }
-  .access-login .text-button {
-    min-height: auto;
+  .verify-screen {
+    display: grid;
+    min-height: calc(100vh - 220px);
+    place-items: center;
+  }
+  .verify-screen .access-panel {
+    width: min(100%, 480px);
+    margin: 0 auto;
+  }
+  .access-panel.verifying form {
+    justify-items: center;
+  }
+  .turnstile {
+    display: flex;
+    justify-content: center;
   }
   @keyframes scope-menu-in {
     from {

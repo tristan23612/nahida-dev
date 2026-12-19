@@ -1,6 +1,8 @@
 type TurnstileRenderOptions = {
   sitekey: string;
   size: "normal";
+  /** interaction-only: 평소에는 숨겨 두고 사용자 확인이 필요할 때만 표시한다. */
+  appearance?: "always" | "execute" | "interaction-only";
   callback: (token: string) => void;
   "expired-callback": () => void;
 };
