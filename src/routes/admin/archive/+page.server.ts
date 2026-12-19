@@ -1,10 +1,5 @@
 import { env } from "cloudflare:workers";
-import { waitUntil } from "cloudflare:workers";
 import { error, fail, redirect } from "@sveltejs/kit";
-import {
-  queueDailyRefresh,
-  runDailyRefresh,
-} from "../../../lib/server/archive/jobs";
 import { rebuildSnapshot } from "../../../lib/server/archive/repository";
 import {
   acquireOperationLock,
@@ -46,15 +41,6 @@ export const actions: Actions = {
     } finally {
       await releaseOperationLock(runId);
     }
-  },
-  refresh: async ({ locals }) => {
-    const user = locals.user as { id: string; role?: string } | undefined;
-    if (user?.role !== "admin") error(403);
-    const queued = await queueDailyRefresh("manual");
-    if (!queued.started)
-      return fail(409, { message: "다른 수집 작업이 이미 실행 중입니다." });
-    waitUntil(runDailyRefresh("manual", queued.runId));
-    return { success: true, message: "수동 수집 작업을 시작했습니다." };
   },
   setToken: async ({ request, locals }) => {
     const user = locals.user as { id: string; role?: string } | undefined;

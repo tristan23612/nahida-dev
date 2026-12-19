@@ -1,7 +1,7 @@
 # Nahida
 
 Tristan의 개인 공간에 오신 것을 환영합니다.
-SvelteKit 3, Svelte 5, TypeScript, Better Auth, Cloudflare Workers를 사용합니다. 웹 화면과 `/api/*` 엔드포인트는 `nahida-dev` Worker에 배포하고, 정기 아카이브 수집은 `nahida-archive-cron` Worker가 처리합니다.
+SvelteKit 3, Svelte 5, TypeScript, Better Auth, Cloudflare Workers를 사용합니다. 웹 화면과 `/api/*` 엔드포인트는 `nahida-dev` Worker에 배포합니다. 아카이브 기록은 모바일 앱이 수집해 API 키로 인증하는 업로드 API(`/api/v1/archive/*`)로 올립니다.
 
 ## 페이지
 
@@ -10,8 +10,11 @@ SvelteKit 3, Svelte 5, TypeScript, Better Auth, Cloudflare Workers를 사용합�
 - `/login`, `/signup`, `/forgot-password`, `/reset-password`: 이메일·비밀번호, GitHub, 패스키 인증
 - `/account`: 패스키, 로그인 기기, 계정 삭제
 - `/admin`: 관리자 대시보드와 최근 30일 작업 내역
-- `/admin/archive`: 열람 승인, 공유 토큰, 초기 스냅샷, 수동 수집
-- `/api/archive/data`, `/api/archive/refresh-status`: 권한 또는 공유 토큰으로 보호되는 JSON API
+- `/admin/archive`: 열람 승인, 공유 토큰, 스냅샷 재생성
+- `/admin/api`: API 키 발급(권한 선택, 만료 선택)과 폐기
+- `/docs/api`: API 안내(인증, 엔드포인트, 오류, 모바일 수집 흐름)
+- `/api/archive/data`, `/api/archive/refresh-status`: 권한 또는 공유 토큰으로 보호되는 열람용 JSON API
+- `/api/v1/archive/latest`, `/search`, `/records`: API 키(`Authorization: Bearer`)로 보호되는 업로드·조회 API
 
 ## Cloudflare 리소스
 
@@ -48,8 +51,7 @@ Cloudflare Worker의 Variables and Secrets에 일반 변수로 등록합니다.
 | `GITHUB_CLIENT_ID`          | GitHub OAuth App의 Client ID                                            |
 | `RESEND_FROM`               | Resend에서 검증한 발신 주소                                             |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile Site Key                                                      |
-| `GALLERIES_JSON`            | 수집 갤러리 설정. 기본값은 `[{"id":"onshinproject","path":"mgallery"}]` |
-| `MAX_CRAWL_PAGES`           | 갱신 시 확인할 최대 페이지 수. 기본값 `20`                              |
+| `GALLERIES_JSON`            | API가 허용하는 갤러리 목록(`id`만 사용). 기본값은 `[{"id":"onshinproject","path":"mgallery"}]` |
 
 ### 앱 Secrets
 
@@ -57,11 +59,10 @@ Cloudflare에서 **Secret** 유형으로 등록합니다. 값은 저장소에 �
 
 | 이름                        | 용도                                             |
 | --------------------------- | ------------------------------------------------ |
-| `AUTH_SECRET`               | Better Auth 서명·암호화 키. 무작위 값, 최소 32자 |
+| `AUTH_SECRET`               | Better Auth 서명·암호화 키, 공유 토큰·API 키 해시. 무작위 값, 최소 32자 |
 | `GITHUB_CLIENT_SECRET`      | GitHub OAuth App의 Client Secret                 |
 | `RESEND_API_KEY`            | 인증 메일 전송                                   |
 | `TURNSTILE_SECRET_KEY`      | Turnstile 서버 검증                              |
-| `DC_USER_ID`, `DC_PASSWORD` | 아카이브 수집 로그인                             |
 
 GitHub OAuth callback은 다음 주소입니다.
 
@@ -69,22 +70,22 @@ GitHub OAuth callback은 다음 주소입니다.
 ${BETTER_AUTH_URL}/api/auth/callback/github
 ```
 
-Turnstile은 회원가입·로그인·비밀번호 재설정 같은 계정 인증에 적용합니다. 아카이브 조회에는 적용하지 않습니다.
+Turnstile은 회원가입·로그인·비밀번호 재설정·비밀번호 변경 같은 계정 인증에 적용합니다. 아카이브 조회와 `/api/v1/` API에는 적용하지 않습니다. 앱이 API 키로 접근하므로 이후 Turnstile을 추가하더라도 Bearer 키 요청은 면제해야 합니다.
 
-## 예약 수집 Worker 배포
+## 아카이브 업로드 API
 
-SvelteKit Cloudflare 어댑터는 `scheduled()` handler를 생성하지 않으므로 예약 수집은 별도 Worker로 구성했습니다. `cron/wrangler.jsonc`는 매일 `15:00 UTC`(한국 시간 자정)에 실행되며, 앱과 같은 D1 잠금을 사용합니다.
+이전의 Worker 크롤러는 `gall.dcinside.com`이 Workers에서 나가는 요청을 차단해 폐기했습니다. 모바일 앱이 로컬에서 차단 목록을 수집해 API로 올리며, 사용법은 `/docs/api`에 있습니다.
 
-PowerShell에서 Wrangler에 로그인하고 Cron Worker 전용으로 수집 계정 Secrets를 등록한 다음 배포합니다.
+- 관리자 화면 `/admin/api`에서 키를 발급합니다. 읽기(`archive:read`)와 쓰기(`archive:write`) 권한은 발급할 때 고릅니다.
+- 키 원문은 발급 직후 한 번만 표시되며 D1에는 `HMAC-SHA256(AUTH_SECRET, 비밀)` 해시만 저장합니다. `AUTH_SECRET`을 바꾸면 발급된 키가 모두 무효가 됩니다.
+- 업로드는 `archive_data`에만 저장합니다. 웹 스냅샷(KV)은 `POST records?snapshot=true` 요청이나 `/admin/archive`의 스냅샷 재생성에서만 갱신합니다.
+- 이전 예약 수집 Worker(`nahida-archive-cron`)가 이미 배포돼 있다면 Cloudflare 대시보드에서 Cron 트리거를 끄거나 Worker를 삭제해야 합니다. 저장소에서는 소스가 제거되어 더 이상 배포할 수 없습니다.
+
+마이그레이션 `0003`은 `api_keys` 테이블과 `archive_data` 인덱스를 만듭니다. 배포 전에 다음을 실행합니다.
 
 ```powershell
-npx.cmd wrangler login
-npx.cmd wrangler secret put DC_USER_ID --config cron/wrangler.jsonc
-npx.cmd wrangler secret put DC_PASSWORD --config cron/wrangler.jsonc
-npm run deploy:cron
+npx.cmd wrangler d1 migrations apply nahida-dev-db --remote
 ```
-
-이 Secrets는 웹 앱 Worker에도 별도로 등록해야 수동 수집이 동작합니다. 기존 `dcbanlist-worker`의 Cron은 새 예약 Worker를 켜기 직전에 끄세요. 두 DB는 별도 잠금을 쓰므로 Cron을 동시에 실행하면 중복 수집될 수 있습니다. 이전 D1/KV는 전환을 확인할 때까지 보존합니다.
 
 ## 최초 관리자 지정 및 첫 실행
 
@@ -106,8 +107,8 @@ npm run deploy:cron
 4. 변경된 행이 1개인지 확인하고 로그아웃한 뒤 다시 로그인합니다. `/admin`에 접속해 관리자 권한을 확인합니다. 가입자가 먼저 생겨도 기본 권한은 `user`이며, 관리자 권한은 위와 같이 운영자가 지정합니다.
 5. `/admin/archive`에서 **현재 D1에서 스냅샷 생성**을 실행합니다. 새 KV에 기존 기록을 복사할 필요는 없습니다. 스냅샷은 D1에서 다시 만듭니다.
 6. 같은 화면에서 공유 열람 토큰을 설정합니다. 토큰 원문은 다시 볼 수 없으며 D1에는 해시만 저장됩니다.
-7. 필요하면 열람 계정을 승인하고 수동 수집을 실행해 상태를 확인합니다.
-8. 예약 Worker를 활성화하고 기존 Worker의 Cron을 중단합니다.
+7. 필요하면 열람 계정을 승인합니다.
+8. `/admin/api`에서 모바일 앱용 API 키를 발급하고 앱의 API 주소와 키 설정에 입력합니다.
 
 ## 개발 및 점검
 

@@ -24,12 +24,9 @@ export default defineConfig({
       RESEND_FROM: bindings.text("Nahida-dev <noreply@nahida.dev>"),
       TURNSTILE_SECRET_KEY: bindings.secret(),
       PUBLIC_TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGt3poqurNkZxz90"),
-      DC_USER_ID: bindings.secret(),
-      DC_PASSWORD: bindings.secret(),
       GALLERIES_JSON: bindings.text(
         '[{"id":"onshinproject","path":"mgallery"}]',
       ),
-      MAX_CRAWL_PAGES: bindings.text("20"),
     },
     observability: { enabled: true },
   },

@@ -79,3 +79,28 @@ export async function rebuildSnapshot() {
   await env.KV.put(SNAPSHOT_KEY, JSON.stringify(snapshot));
   return { rows: results.length, updatedAt: snapshot.updatedAt };
 }
+export async function searchIdentifier(
+  galleryId: string,
+  identifier: string,
+  limit = 500,
+) {
+  // 파서는 IP 병기 식별코드를 "<코드> + IP"로 저장하므로 두 형태를 모두 찾는다.
+  const { results } = await env.DB.prepare(
+    "SELECT gallery_id,nickname,identifier,content,reason,duration,date_time,manager FROM archive_data WHERE gallery_id=?1 AND identifier IN (?2,?3) ORDER BY id DESC LIMIT ?4",
+  )
+    .bind(galleryId, identifier, `${identifier} + IP`, limit)
+    .all<any>();
+  return results.map((r) => {
+    const values = [
+      r.gallery_id,
+      r.nickname,
+      r.identifier,
+      r.content,
+      r.reason,
+      r.duration,
+      r.date_time,
+      r.manager,
+    ];
+    return Object.fromEntries(COLS.map((name, i) => [name, values[i]]));
+  });
+}

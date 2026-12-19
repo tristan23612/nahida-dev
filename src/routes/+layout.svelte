@@ -13,6 +13,7 @@
   const links = [
     { href: "/", label: "홈" },
     { href: "/archive", label: "아카이브" },
+    { href: "/docs/api", label: "API" },
   ];
 
   function setTheme(value: string, persist = false) {
@@ -210,6 +211,9 @@
                   onclick={() => (accountMenuOpen = false)}
                 >
                   아카이브 관리
+                </a>
+                <a href="/admin/api" onclick={() => (accountMenuOpen = false)}>
+                  API 키 관리
                 </a>
               {/if}
             </div>

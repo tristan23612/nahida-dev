@@ -36,6 +36,9 @@
     >
       아카이브
     </a>
+    <a class:active={page.url.pathname.startsWith("/admin/api")} href="/admin/api">
+      API
+    </a>
   </nav>
 
   <div class="content-stack">
@@ -43,7 +46,7 @@
       <div class="panel-heading">
         <div>
           <h2 id="refresh-heading">최근 수집 상태</h2>
-          <p>예약 또는 수동으로 실행된 가장 최근 작업입니다.</p>
+          <p>API 업로드로 실행된 가장 최근 작업입니다.</p>
         </div>
         <span
           class="status-badge"

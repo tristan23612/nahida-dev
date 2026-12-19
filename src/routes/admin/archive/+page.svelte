@@ -17,7 +17,7 @@
       <p class="eyebrow">ADMIN / ARCHIVE</p>
       <h1>아카이브 관리</h1>
       <p class="page-description">
-        공유 토큰, 스냅샷, 수집 작업과 계정별 열람 승인을 관리합니다.
+        공유 토큰, 스냅샷과 계정별 열람 승인을 관리합니다.
       </p>
     </div>
   </header>
@@ -29,6 +29,9 @@
       href="/admin/archive"
     >
       아카이브
+    </a>
+    <a class:active={page.url.pathname.startsWith("/admin/api")} href="/admin/api">
+      API
     </a>
   </nav>
 
@@ -80,33 +83,20 @@
       </form>
     </section>
 
-    <div class="admin-action-grid">
-      <section class="panel" aria-labelledby="snapshot-heading">
-        <div class="panel-heading">
-          <div>
-            <h2 id="snapshot-heading">데이터 스냅샷</h2>
-            <p>
-              KV 스냅샷이 비었거나 새 KV를 연결했을 때 D1 기록으로 다시
-              만듭니다.
-            </p>
-          </div>
+    <section class="panel snapshot-panel" aria-labelledby="snapshot-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="snapshot-heading">데이터 스냅샷</h2>
+          <p>
+            API 업로드는 요청할 때만 스냅샷을 갱신합니다. KV 스냅샷이 비었거나
+            새 KV를 연결했을 때 D1 기록으로 다시 만듭니다.
+          </p>
         </div>
-        <form method="POST" action="?/rebuildSnapshot">
-          <button class="secondary">현재 D1에서 스냅샷 생성</button>
-        </form>
-      </section>
-      <section class="panel" aria-labelledby="refresh-heading">
-        <div class="panel-heading">
-          <div>
-            <h2 id="refresh-heading">아카이브 수집</h2>
-            <p>새 차단 기록을 가져와 데이터와 스냅샷을 갱신합니다.</p>
-          </div>
-        </div>
-        <form method="POST" action="?/refresh">
-          <button>수동 수집 시작</button>
-        </form>
-      </section>
-    </div>
+      </div>
+      <form method="POST" action="?/rebuildSnapshot">
+        <button class="secondary">현재 D1에서 스냅샷 생성</button>
+      </form>
+    </section>
 
     <section class="panel" aria-labelledby="approval-heading">
       <div class="panel-heading">
@@ -205,12 +195,7 @@
   .form-controls input {
     flex: 1;
   }
-  .admin-action-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .admin-action-grid .panel {
+  .snapshot-panel {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -247,9 +232,6 @@
     font-size: var(--font-size-sm);
   }
   @media (max-width: 720px) {
-    .admin-action-grid {
-      grid-template-columns: 1fr;
-    }
     .form-controls {
       align-items: stretch;
       flex-direction: column;
