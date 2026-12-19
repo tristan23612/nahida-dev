@@ -360,7 +360,8 @@
           {/if}
           <div
             class="turnstile"
-            class:collapsed={autoMode && !challenge}
+            class:floating={autoMode}
+            class:challenge={autoMode && challenge}
             bind:this={widgetEl}
           ></div>
           {#if autoMode}
@@ -905,8 +906,8 @@
   }
   .verify-screen {
     display: grid;
-    min-height: calc(100vh - 220px);
-    place-items: center;
+    place-items: start center;
+    padding-top: 28px;
   }
   .verify-screen .access-panel {
     width: min(100%, 480px);
@@ -914,15 +915,26 @@
   }
   .access-panel.verifying form {
     justify-items: center;
+    gap: 0;
+    margin-top: 16px;
   }
   .turnstile {
     display: flex;
     justify-content: center;
   }
-  /* 자동 확인 중에는 숨겨진 위젯이 자리를 차지하지 않게 접는다. */
-  .turnstile.collapsed {
+  /* 자동 확인 중에는 위젯을 레이아웃 밖에 둔다. 챌린지가 필요할 때만 패널 안에 펼친다. */
+  .turnstile.floating {
+    position: absolute;
+    width: 0;
     height: 0;
     overflow: hidden;
+  }
+  .turnstile.floating.challenge {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-bottom: 14px;
+    overflow: visible;
   }
   @keyframes scope-menu-in {
     from {
