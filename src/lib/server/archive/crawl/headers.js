@@ -15,8 +15,9 @@ export function browserHeaders(extra = {}) {
     "User-Agent": BROWSER_USER_AGENT,
     Accept:
       "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-    "Accept-Language": "ko-KR,ko;q=0.9",
+    "Accept-Language": "ko,en-US;q=0.9,en;q=0.8,ko-KR;q=0.7",
     "Cache-Control": "max-age=0",
+    Priority: "u=0, i",
     "Upgrade-Insecure-Requests": "1",
     "sec-ch-ua": SEC_CH_UA,
     "sec-ch-ua-mobile": "?0",
