@@ -5,6 +5,7 @@ type TurnstileRenderOptions = {
   appearance?: "always" | "execute" | "interaction-only";
   callback: (token: string) => void;
   "expired-callback": () => void;
+  "error-callback"?: () => void;
   /** 사용자 확인이 필요해 위젯이 표시되기 직전에 호출된다. */
   "before-interactive-callback"?: () => void;
   /** 사용자 확인이 끝나 위젯이 다시 숨겨질 때 호출된다. */

@@ -1,10 +1,7 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
-  import {
-    renderTurnstile,
-    resetTurnstile,
-  } from "../../lib/features/auth/turnstile";
-  import { onMount, tick } from "svelte";
+  import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
+  import { onMount } from "svelte";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
   let currentPassword = $state("");
@@ -17,8 +14,7 @@
   let success = $state(false);
   let message = $state("");
   let token = $state("");
-  let widget = $state<HTMLDivElement>();
-  let widgetId = "";
+  let turnstile: TurnstileWidget | undefined = $state();
 
   async function setup() {
     try {
@@ -32,22 +28,6 @@
       return;
     } finally {
       loading = false;
-    }
-    if (!hasPassword) return;
-    if (!data.siteKey) {
-      message = "Turnstile 공개 키 설정이 필요합니다.";
-      return;
-    }
-    await tick();
-    try {
-      widgetId = await renderTurnstile(widget!, {
-        sitekey: data.siteKey,
-        size: "normal",
-        callback: (v: string) => (token = v),
-        "expired-callback": () => (token = ""),
-      });
-    } catch {
-      message = "Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.";
     }
   }
 
@@ -77,8 +57,7 @@
           : "비밀번호를 변경하지 못했습니다.";
     } finally {
       // Turnstile 토큰은 한 번만 쓸 수 있으므로 다시 발급받는다.
-      token = "";
-      resetTurnstile(widgetId);
+      turnstile?.reset();
       busy = false;
     }
   }
@@ -136,7 +115,12 @@
         <input type="checkbox" bind:checked={revokeOthers} />
         다른 기기에서 로그아웃
       </label>
-      <div class="turnstile" bind:this={widget}></div>
+      <TurnstileWidget
+        bind:this={turnstile}
+        siteKey={data.siteKey}
+        bind:token
+        onerror={(text) => (message = text)}
+      />
       <button class="auth-submit" disabled={busy || !token}>
         {busy ? "변경 중…" : "비밀번호 변경"}
       </button>

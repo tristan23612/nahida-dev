@@ -1,11 +1,7 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
-  import {
-    renderTurnstile,
-    resetTurnstile,
-  } from "../../lib/features/auth/turnstile";
+  import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
   import { page } from "$app/state";
-  import { onMount } from "svelte";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
   let email = $state("");
@@ -13,12 +9,10 @@
   let message = $state("");
   let busy = $state(false);
   let captchaToken = $state("");
-  let widget: HTMLDivElement;
-  let widgetId = "";
+  let turnstile: TurnstileWidget;
   // Turnstile 토큰은 한 번만 쓸 수 있으므로 요청 후 다시 발급받는다.
   function refreshCaptcha() {
-    captchaToken = "";
-    resetTurnstile(widgetId);
+    turnstile?.reset();
   }
   function safeNext(): string {
     const value = page.url.searchParams.get("returnTo");
@@ -26,24 +20,6 @@
       ? value
       : "/";
   }
-  async function loadTurnstile() {
-    const sitekey = data.siteKey;
-    if (!sitekey) {
-      message = "Turnstile 공개 키 설정이 필요합니다.";
-      return;
-    }
-    try {
-      widgetId = await renderTurnstile(widget, {
-        sitekey,
-        size: "normal",
-        callback: (token: string) => (captchaToken = token),
-        "expired-callback": () => (captchaToken = ""),
-      });
-    } catch {
-      message = "Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.";
-    }
-  }
-  onMount(loadTurnstile);
   async function login() {
     busy = true;
     message = "";
@@ -121,7 +97,12 @@
     <div class="forgot-row">
       <a href="/forgot-password">비밀번호를 잊으셨나요?</a>
     </div>
-    <div class="turnstile" bind:this={widget}></div>
+    <TurnstileWidget
+      bind:this={turnstile}
+      siteKey={data.siteKey}
+      bind:token={captchaToken}
+      onerror={(text) => (message = text)}
+    />
     <button class="auth-submit" disabled={busy || !captchaToken}>
       {busy ? "로그인 중…" : "이메일로 로그인"}
     </button>
@@ -129,7 +110,12 @@
 
   <div class="auth-divider" aria-hidden="true"><span>또는</span></div>
   <div class="provider-actions" aria-label="다른 로그인 방법">
-    <button type="button" class="secondary provider-button" onclick={github}>
+    <button
+      type="button"
+      class="secondary provider-button"
+      disabled={!captchaToken}
+      onclick={github}
+    >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="currentColor"
@@ -141,6 +127,7 @@
     <button
       type="button"
       class="secondary provider-button"
+      disabled={!captchaToken}
       onclick={passkeyLogin}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">

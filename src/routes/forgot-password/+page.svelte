@@ -1,10 +1,6 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
-  import {
-    renderTurnstile,
-    resetTurnstile,
-  } from "../../lib/features/auth/turnstile";
-  import { onMount } from "svelte";
+  import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
   let email = $state("");
@@ -12,27 +8,7 @@
   let busy = $state(false);
   let token = $state("");
   let success = $state(false);
-  let widget: HTMLDivElement;
-  let widgetId = "";
-  onMount(() => {
-    void setup();
-  });
-  async function setup() {
-    if (!data.siteKey) {
-      message = "Turnstile 공개 키 설정이 필요합니다.";
-      return;
-    }
-    try {
-      widgetId = await renderTurnstile(widget, {
-        sitekey: data.siteKey,
-        size: "normal",
-        callback: (v: string) => (token = v),
-        "expired-callback": () => (token = ""),
-      });
-    } catch {
-      message = "Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.";
-    }
-  }
+  let turnstile: TurnstileWidget;
   async function submit() {
     busy = true;
     message = "";
@@ -50,8 +26,7 @@
       message = e instanceof Error ? e.message : "요청에 실패했습니다.";
     } finally {
       // Turnstile 토큰은 한 번만 쓸 수 있다.
-      token = "";
-      resetTurnstile(widgetId);
+      turnstile?.reset();
       busy = false;
     }
   }
@@ -72,7 +47,12 @@
     }}
   >
     <label>이메일<input type="email" bind:value={email} required /></label>
-    <div class="turnstile" bind:this={widget}></div>
+    <TurnstileWidget
+      bind:this={turnstile}
+      siteKey={data.siteKey}
+      bind:token
+      onerror={(text) => (message = text)}
+    />
     <button class="auth-submit" disabled={busy || !token}>재설정 메일 보내기</button>
   </form>
   {#if message}<p

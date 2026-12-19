@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { onMount, tick, untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import type { PageProps } from "./$types";
   import { stateLabel } from "../../lib/status";
-  import { renderTurnstile } from "../../lib/features/auth/turnstile";
+  import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
 
   type Snapshot = {
     updatedAt?: string;
@@ -59,8 +59,6 @@
   let lockedMessage = $state(untrack(() => form?.message || ""));
   let captcha = $state("");
   let busy = $state(false);
-  let challenge = $state(false);
-  let widgetEl = $state<HTMLDivElement>();
   let formEl = $state<HTMLFormElement>();
   // 토큰이 붙은 링크로 처음 들어온 경우에만 입력 없이 자동으로 확인한다.
   const autoMode = untrack(
@@ -260,42 +258,10 @@
     limit = 100;
   }
 
-  async function startTurnstile(siteKey: string) {
-    await tick();
-    if (!widgetEl) return;
-    try {
-      await renderTurnstile(widgetEl, {
-        sitekey: siteKey,
-        size: "normal",
-        // 자동 확인은 의심스러울 때만 보이고, 직접 입력할 때는 항상 보인다.
-        appearance: autoMode ? "interaction-only" : "always",
-        callback: (value: string) => {
-          captcha = value;
-          if (autoMode) void submitVerified();
-        },
-        "expired-callback": () => (captcha = ""),
-        "before-interactive-callback": () => (challenge = true),
-        "after-interactive-callback": () => (challenge = false),
-      });
-    } catch {
-      lockedMessage =
-        "Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.";
-    }
-  }
-
   async function submitVerified() {
     await tick();
     formEl?.requestSubmit();
   }
-
-  onMount(() => {
-    if (data.state !== "locked") return;
-    if (!data.siteKey) {
-      lockedMessage = "Turnstile 공개 키 설정이 필요합니다.";
-      return;
-    }
-    void startTurnstile(data.siteKey);
-  });
 </script>
 
 <svelte:head>
@@ -358,12 +324,14 @@
               spellcheck="false"
             />
           {/if}
-          <div
-            class="turnstile"
-            class:floating={autoMode}
-            class:challenge={autoMode && challenge}
-            bind:this={widgetEl}
-          ></div>
+          <TurnstileWidget
+            siteKey={data.siteKey}
+            bind:token={captcha}
+            onerror={(text) => (lockedMessage = text)}
+            onverified={() => {
+              if (autoMode) void submitVerified();
+            }}
+          />
           {#if autoMode}
             <span class="spinner" aria-hidden="true"></span>
           {:else}
@@ -918,23 +886,8 @@
     gap: 0;
     margin-top: 16px;
   }
-  .turnstile {
-    display: flex;
-    justify-content: center;
-  }
-  /* 자동 확인 중에는 위젯을 레이아웃 밖에 둔다. 챌린지가 필요할 때만 패널 안에 펼친다. */
-  .turnstile.floating {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-  }
-  .turnstile.floating.challenge {
-    position: static;
-    width: auto;
-    height: auto;
-    margin-bottom: 14px;
-    overflow: visible;
+  .access-panel.verifying .spinner {
+    margin-top: 10px;
   }
   @keyframes scope-menu-in {
     from {
