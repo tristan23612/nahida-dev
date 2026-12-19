@@ -153,6 +153,7 @@ export async function createAuthenticatedSession(env) {
       "Content-Type": "application/x-www-form-urlencoded",
       Origin: SIGN_ORIGIN,
       Referer: loginPageUrl,
+      "Sec-Fetch-Site": "same-origin",
     }),
     body: form.toString(),
   });

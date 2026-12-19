@@ -18,7 +18,10 @@ export async function createBlockListClient(env) {
           ? `${BASE}/${path}/board/lists?id=${id}`
           : `${BASE}/${path}/management/block?id=${id}&p=${page - 1}`;
       const response = await session.fetch(url, {
-        headers: browserHeaders({ Referer: referer }),
+        headers: browserHeaders({
+          Referer: referer,
+          "Sec-Fetch-Site": "same-origin",
+        }),
       });
       if (!response.ok) {
         let detail = "";
