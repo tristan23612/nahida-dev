@@ -748,11 +748,16 @@
   }
   .table-wrap {
     overflow: auto;
-    border-radius: 8px;
+    /* 테두리를 감싸개가 갖면 안쪽 폭이 줄어 표가 넘친다. 표가 직접 갖는다. */
+    border: 0;
   }
   table {
     min-width: 1200px;
     table-layout: fixed;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    /* 헤더·행 배경이 둥근 테두리 밖으로 나오지 않게 표가 직접 안쪽 곡선에 맞춰 자른다. */
+    overflow: hidden;
   }
   th {
     position: sticky;
