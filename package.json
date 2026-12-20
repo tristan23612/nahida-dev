@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.30",
+    "@github/relative-time-element": "^5.5.0",
     "better-auth": "^1.7.30",
     "node-html-parser": "^9.0.21"
   }

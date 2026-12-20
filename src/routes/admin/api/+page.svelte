@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import type { PageProps } from "./$types";
+  import LocalTime from "../../../lib/LocalTime.svelte";
 
   let { data, form }: PageProps = $props();
   const scopeLabels: Record<string, string> = {
@@ -15,8 +16,6 @@
       return { label: "만료됨", state: "unknown" };
     return { label: "사용 중", state: "success" };
   }
-  const format = (value: string | null, empty = "—") =>
-    value ? new Date(value).toLocaleString("ko-KR") : empty;
 
   async function copyKey(value: string) {
     try {
@@ -160,8 +159,16 @@
                     {key.scopes.map((s) => scopeLabels[s] ?? s).join(", ") ||
                       "—"}
                   </td>
-                  <td>{format(key.lastUsedAt, "사용 기록 없음")}</td>
-                  <td>{format(key.expiresAt, "없음")}</td>
+                  <td>
+                    {#if key.lastUsedAt}<LocalTime
+                        value={key.lastUsedAt}
+                      />{:else}사용 기록 없음{/if}
+                  </td>
+                  <td>
+                    {#if key.expiresAt}<LocalTime
+                        value={key.expiresAt}
+                      />{:else}없음{/if}
+                  </td>
                   <td>
                     <span class="status-badge" data-state={info.state}>
                       {info.label}
@@ -174,7 +181,7 @@
                         <button class="secondary small-button">폐기</button>
                       </form>
                     {:else}
-                      <span class="key-id">{format(key.revokedAt)}</span>
+                      <span class="key-id"><LocalTime value={key.revokedAt} /></span>
                     {/if}
                   </td>
                 </tr>

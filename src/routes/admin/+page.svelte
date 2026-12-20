@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import type { PageProps } from "./$types";
   import { stateLabel } from "../../lib/status";
+  import LocalTime from "../../lib/LocalTime.svelte";
   let { data }: PageProps = $props();
   type JobHistory = {
     id: string;
@@ -62,13 +63,11 @@
         <dl class="refresh-details">
           <div>
             <dt>시작</dt>
-            <dd>{new Date(data.refresh.startedAt).toLocaleString("ko-KR")}</dd>
+            <dd><LocalTime value={data.refresh.startedAt} /></dd>
           </div>
           {#if data.refresh.finishedAt}<div>
               <dt>완료</dt>
-              <dd>
-                {new Date(data.refresh.finishedAt).toLocaleString("ko-KR")}
-              </dd>
+              <dd><LocalTime value={data.refresh.finishedAt} /></dd>
             </div>{/if}
         </dl>
       {/if}
@@ -101,11 +100,11 @@
                   </td>
                   <td>{item.actor || "—"}</td>
                   <td>{item.job_type}</td>
-                  <td>{new Date(item.started_at).toLocaleString("ko-KR")}</td>
+                  <td><LocalTime value={item.started_at} /></td>
                   <td>
-                    {item.finished_at
-                      ? new Date(item.finished_at).toLocaleString("ko-KR")
-                      : "진행 중"}
+                    {#if item.finished_at}<LocalTime
+                        value={item.finished_at}
+                      />{:else}진행 중{/if}
                   </td>
                   <td class="history-summary">{item.summary || "—"}</td>
                 </tr>

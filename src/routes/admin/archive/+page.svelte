@@ -1,12 +1,10 @@
 <script lang="ts">
   import { page } from "$app/state";
   import type { PageProps } from "./$types";
+  import LocalTime from "../../../lib/LocalTime.svelte";
 
   let { data, form }: PageProps = $props();
   let token = $state("");
-  const tokenUpdated = $derived(
-    data.updatedAt ? new Date(data.updatedAt).toLocaleString("ko-KR") : "",
-  );
 </script>
 
 <svelte:head><title>아카이브 관리 | Nahida Dev</title></svelte:head>
@@ -62,8 +60,8 @@
           {data.tokenConfigured ? "설정됨" : "미설정"}
         </span>
       </div>
-      {#if tokenUpdated}<p class="panel-meta">
-          마지막 변경: {tokenUpdated}
+      {#if data.updatedAt}<p class="panel-meta">
+          마지막 변경: <LocalTime value={data.updatedAt} />
         </p>{/if}
       <form class="admin-form token-form" method="POST" action="?/setToken">
         <label for="archive-token">

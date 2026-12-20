@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { authClient } from "../../lib/features/auth/client";
+  import LocalTime from "../../lib/LocalTime.svelte";
 
   let message = $state("");
   let passkeys = $state<any[]>([]);
@@ -212,9 +213,7 @@
                     {session.userAgent || "기기 정보 없음"}
                   </span>
                   <span class="list-meta">
-                    최근 활동 {new Date(session.updatedAt).toLocaleString(
-                      "ko-KR",
-                    )}
+                    최근 활동 <LocalTime value={session.updatedAt} />
                   </span>
                 </div>
                 <div class="row-actions">

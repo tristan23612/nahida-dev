@@ -2,6 +2,7 @@
   import { tick, untrack } from "svelte";
   import type { PageProps } from "./$types";
   import { stateLabel } from "../../lib/status";
+  import LocalTime from "../../lib/LocalTime.svelte";
   import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
 
   type Snapshot = {
@@ -278,9 +279,9 @@
       <h1>차단 기록 아카이브</h1>
     </div>
     {#if snapshot}<span class="updated">
-        갱신 {snapshot.updatedAt
-          ? new Date(snapshot.updatedAt).toLocaleString("ko-KR")
-          : "기록 없음"}
+        갱신 {#if snapshot.updatedAt}<LocalTime
+            value={snapshot.updatedAt}
+          />{:else}기록 없음{/if}
       </span>{/if}
   </div>
 
@@ -364,7 +365,7 @@
         </span>{#if status.message}<span class="status-message">
             {status.message}
           </span>{/if}{#if status.startedAt}<span class="status-time">
-            시작 {new Date(status.startedAt).toLocaleString("ko-KR")}
+            시작 <LocalTime value={status.startedAt} />
           </span>{/if}
       </div>{/if}
     <div
