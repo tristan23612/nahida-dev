@@ -41,6 +41,7 @@ export const actions: Actions = {
     if (!(await consumeIpLimit(event, "archive-unlock", 10)))
       return fail(429, {
         code: "limit",
+        token: "",
         message: "시도가 너무 많습니다. 잠시 후 다시 시도하세요.",
       });
     const form = await event.request.formData();
@@ -49,6 +50,7 @@ export const actions: Actions = {
     if (!TOKEN_PATTERN.test(token))
       return fail(400, {
         code: "token",
+        token: "",
         message: "토큰은 영문자와 숫자만 입력할 수 있습니다.",
       });
     // 토큰 검사 전에 Turnstile을 먼저 확인해, 토큰 대입이 보안 확인 없이 진행되지 않게 한다.
