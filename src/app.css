@@ -739,6 +739,7 @@ html[data-theme="dark"] .auth-card {
   color: var(--danger);
   font-size: var(--font-size-sm);
   line-height: 1.5;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 .form-message[data-kind="success"] {
