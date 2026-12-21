@@ -542,6 +542,7 @@
   .context-open,
   .context-back {
     flex: 0 0 auto;
+    min-height: 38px;
     white-space: nowrap;
   }
   .context-open,
@@ -823,21 +824,6 @@
     .access-panel {
       margin: 28px auto;
       padding: 22px;
-    }
-  }
-  @media (max-width: 380px) {
-    .search-actions {
-      gap: 4px;
-    }
-    .copy-button {
-      width: 62px;
-      font-size: var(--font-size-xs);
-    }
-    .context-open,
-    .context-back {
-      width: 108px;
-      padding-inline: 2px;
-      font-size: var(--font-size-xs);
     }
   }
 </style>
