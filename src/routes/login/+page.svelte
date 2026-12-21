@@ -193,7 +193,7 @@
   .provider-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
   }
   .provider-button {
     display: inline-flex;

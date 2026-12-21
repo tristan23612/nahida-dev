@@ -160,7 +160,7 @@
 
 <style>
   .admin-page {
-    max-width: 1120px;
+    max-width: var(--page-width-default);
     margin: 0 auto;
   }
   .subnav {

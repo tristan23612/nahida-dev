@@ -299,7 +299,7 @@
 
 <style>
   .account-page {
-    max-width: 820px;
+    max-width: var(--page-width-narrow);
     margin: 0 auto;
   }
   .account-footer {
@@ -322,7 +322,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 12px;
   }
   .passkey-form label {
@@ -333,10 +333,13 @@
     font-weight: 600;
   }
   .change-password-link {
+    display: inline-flex;
+    min-height: var(--control-height);
     flex: 0 0 auto;
+    align-items: center;
     padding: 7px 13px;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: var(--radius-control);
     color: var(--text);
     font-size: var(--font-size-md);
     font-weight: 600;

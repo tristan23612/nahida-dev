@@ -211,7 +211,7 @@ Content-Type: application/json
 
 <style>
   .docs-page {
-    max-width: 920px;
+    max-width: var(--page-width-default);
     margin: 0 auto;
   }
   h2 {

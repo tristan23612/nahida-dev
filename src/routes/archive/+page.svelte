@@ -542,7 +542,6 @@
   .context-open,
   .context-back {
     flex: 0 0 auto;
-    min-height: 38px;
     white-space: nowrap;
   }
   .context-open,
@@ -576,7 +575,7 @@
     background: var(--surface-hover);
   }
   .gallery-tabs button.active {
-    border-bottom-color: #fd8c73;
+    border-bottom-color: var(--accent-line);
     color: var(--text);
     font-weight: 650;
   }
@@ -699,7 +698,7 @@
     margin: 46px auto;
     padding: 28px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius-container);
     background: var(--surface);
     text-align: center;
   }

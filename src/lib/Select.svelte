@@ -157,17 +157,17 @@
   .select-toggle {
     display: flex;
     width: 100%;
-    min-height: 38px;
+    min-height: var(--control-height);
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 9px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
-    border-radius: 7px;
-    background: var(--surface);
+    border-radius: var(--radius-control);
+    background: var(--canvas);
     color: var(--text);
-    font-size: var(--font-size-md);
-    font-weight: 500;
+    font-size: var(--font-size-base);
+    font-weight: 400;
     text-align: left;
   }
   .select-toggle:hover {
