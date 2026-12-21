@@ -7,6 +7,7 @@
   let passkeys = $state<any[]>([]);
   let sessions = $state<any[]>([]);
   let loading = $state(true);
+  let sessionsError = $state("");
   let confirmDelete = $state(false);
   let deletePhrase = $state("");
   let deleting = $state(false);
@@ -15,15 +16,21 @@
 
   async function load() {
     loading = true;
+    sessionsError = "";
     try {
-      const [passkeyResult, sessionResult] = await Promise.all([
-        authClient.passkey.listUserPasskeys(),
-        authClient.listSessions(),
-      ]);
+      // 세션 갱신(쓰기)이 동시에 일어나지 않도록 순서대로 요청한다.
+      const passkeyResult = await authClient.passkey.listUserPasskeys();
+      const sessionResult = await authClient.listSessions();
       if (passkeyResult.data) passkeys = passkeyResult.data;
       if (sessionResult.data) sessions = sessionResult.data;
-      if (passkeyResult.error || sessionResult.error)
-        message = "계정 정보를 모두 불러오지 못했습니다.";
+      if (passkeyResult.error) message = "패스키를 불러오지 못했습니다.";
+      if (sessionResult.error)
+        sessionsError = [
+          sessionResult.error.status,
+          sessionResult.error.code ?? sessionResult.error.message,
+        ]
+          .filter(Boolean)
+          .join(" ");
     } catch {
       message = "계정 정보를 불러오지 못했습니다. 다시 시도해 주세요.";
     } finally {
@@ -204,7 +211,12 @@
               모든 기기 로그아웃
             </button>{/if}
         </div>
-        {#if sessions.length}
+        {#if sessionsError}
+          <p class="feedback" data-kind="error" role="alert">
+            로그인 기기를 불러오지 못했습니다 ({sessionsError}).
+            <button class="secondary small-button" onclick={load}>다시 시도</button>
+          </p>
+        {:else if sessions.length}
           <div class="panel-list">
             {#each sessions as session (session.token)}
               <div class="list-row">
