@@ -1,15 +1,21 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { renderTurnstile, resetTurnstile } from "./turnstile";
+  import {
+    renderTurnstile,
+    resetTurnstile,
+    type TurnstileStatus,
+  } from "./turnstile";
 
   let {
     siteKey,
     token = $bindable(""),
+    status = $bindable("verifying"),
     onerror,
     onverified,
   }: {
     siteKey: string | null | undefined;
     token?: string;
+    status?: TurnstileStatus;
     onerror?: (message: string) => void;
     onverified?: (token: string) => void;
   } = $props();
@@ -22,11 +28,13 @@
   /** 토큰은 한 번만 쓸 수 있으므로 요청 뒤에 호출해 새로 발급받는다. */
   export function reset() {
     token = "";
+    status = "verifying";
     resetTurnstile(widgetId);
   }
 
   onMount(() => {
     if (!siteKey) {
+      status = "error";
       onerror?.("Turnstile 공개 키 설정이 필요합니다.");
       return;
     }
@@ -36,18 +44,31 @@
       appearance: "interaction-only",
       callback: (value: string) => {
         token = value;
+        status = "verified";
         onverified?.(value);
       },
-      "expired-callback": () => (token = ""),
-      "error-callback": () =>
-        onerror?.("보안 확인에 실패했습니다. 페이지를 새로고침해 주세요."),
-      "before-interactive-callback": () => (challenge = true),
-      "after-interactive-callback": () => (challenge = false),
+      "expired-callback": () => {
+        token = "";
+        status = "verifying";
+      },
+      "error-callback": () => {
+        status = "error";
+        onerror?.("보안 확인에 실패했습니다. 페이지를 새로고침해 주세요.");
+      },
+      "before-interactive-callback": () => {
+        challenge = true;
+        status = "challenge";
+      },
+      "after-interactive-callback": () => {
+        challenge = false;
+        status = "verifying";
+      },
     })
       .then((id) => (widgetId = id))
-      .catch(() =>
-        onerror?.("Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요."),
-      );
+      .catch(() => {
+        status = "error";
+        onerror?.("Turnstile를 불러오지 못했습니다. 페이지를 새로고침해 주세요.");
+      });
   });
 </script>
 

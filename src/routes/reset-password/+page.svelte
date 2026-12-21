@@ -41,7 +41,7 @@
     </label><button class="auth-submit" disabled={busy}>비밀번호 변경</button>
   </form>
   {#if message}<p
-      class="auth-message"
+      class="form-message"
       data-kind={success ? "success" : "error"}
       role={success ? "status" : "alert"}
     >

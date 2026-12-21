@@ -1,3 +1,13 @@
+/** verifying: 백그라운드 확인 중, challenge: 사용자 확인 필요, verified: 통과, error: 실패 */
+export type TurnstileStatus = "verifying" | "challenge" | "verified" | "error";
+
+/** 토큰을 기다리는 동안 비활성 버튼에 넣을 문구. */
+export function turnstileWaitLabel(status: TurnstileStatus): string {
+  if (status === "challenge") return "아래 확인을 완료해 주세요";
+  if (status === "error") return "보안 확인 실패 · 다시 시도";
+  return "보안 확인 중…";
+}
+
 type TurnstileRenderOptions = {
   sitekey: string;
   size: "normal";

@@ -4,6 +4,10 @@
   import { stateLabel } from "../../lib/status";
   import LocalTime from "../../lib/LocalTime.svelte";
   import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
+  import {
+    turnstileWaitLabel,
+    type TurnstileStatus,
+  } from "../../lib/features/auth/turnstile";
 
   type Snapshot = {
     updatedAt?: string;
@@ -59,6 +63,7 @@
   );
   let lockedMessage = $state(untrack(() => form?.message || ""));
   let captcha = $state("");
+  let captchaStatus = $state<TurnstileStatus>("verifying");
   let busy = $state(false);
   let formEl = $state<HTMLFormElement>();
   // 토큰이 붙은 링크로 처음 들어온 경우에만 입력 없이 자동으로 확인한다.
@@ -291,16 +296,16 @@
         <div class="lock-icon" aria-hidden="true">⌑</div>
         <h2>{autoMode ? "보안 확인 중…" : "아카이브 열기"}</h2>
         {#if autoMode}
-          <p class:token-error={!!lockedMessage} role="status">
-            {lockedMessage ||
-              "잠시만 기다려 주세요. 확인이 끝나면 자동으로 열립니다."}
+          <p role="status">
+            {captchaStatus === "challenge"
+              ? "아래 확인을 완료해 주세요."
+              : "잠시만 기다려 주세요. 확인이 끝나면 자동으로 열립니다."}
           </p>
         {:else}
-          <p class:token-error={!!lockedMessage} role="status">
-            {lockedMessage ||
-              (data.loggedIn
-                ? "이 계정은 아직 열람이 승인되지 않았습니다. 열람 토큰으로 열 수 있습니다."
-                : "열람 토큰을 입력하거나 승인된 계정으로 로그인하세요.")}
+          <p>
+            {data.loggedIn
+              ? "이 계정은 아직 열람이 승인되지 않았습니다. 열람 토큰으로 열 수 있습니다."
+              : "열람 토큰을 입력하거나 승인된 계정으로 로그인하세요."}
           </p>
         {/if}
         <form
@@ -328,6 +333,7 @@
           <TurnstileWidget
             siteKey={data.siteKey}
             bind:token={captcha}
+            bind:status={captchaStatus}
             onerror={(text) => (lockedMessage = text)}
             onverified={() => {
               if (autoMode) void submitVerified();
@@ -336,9 +342,21 @@
           {#if autoMode}
             <span class="spinner" aria-hidden="true"></span>
           {:else}
-            <button disabled={!captcha || busy}>토큰으로 열기</button>
+            <button
+              class:danger={captchaStatus === "error"}
+              type={captchaStatus === "error" ? "button" : "submit"}
+              disabled={busy || (!captcha && captchaStatus !== "error")}
+              onclick={captchaStatus === "error"
+                ? () => location.reload()
+                : undefined}
+            >
+              {captcha ? "토큰으로 열기" : turnstileWaitLabel(captchaStatus)}
+            </button>
           {/if}
         </form>
+        {#if lockedMessage}<p class="form-message" role="alert">
+            {lockedMessage}
+          </p>{/if}
         {#if autoMode}
           {#if lockedMessage}
             <p class="access-login">
@@ -849,12 +867,9 @@
   .access-panel h2 {
     margin: 0 0 8px;
   }
-  .access-panel > p {
+  .access-panel > p:not(.form-message) {
     color: var(--text-muted);
     font-size: var(--font-size-md);
-  }
-  .access-panel > p.token-error {
-    color: var(--danger);
   }
   .access-panel input[aria-invalid="true"] {
     border-color: var(--danger);

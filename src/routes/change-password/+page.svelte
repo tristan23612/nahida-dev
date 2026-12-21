@@ -1,6 +1,10 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
   import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
+  import {
+    turnstileWaitLabel,
+    type TurnstileStatus,
+  } from "../../lib/features/auth/turnstile";
   import { onMount } from "svelte";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
@@ -14,6 +18,7 @@
   let success = $state(false);
   let message = $state("");
   let token = $state("");
+  let captchaStatus = $state<TurnstileStatus>("verifying");
   let turnstile: TurnstileWidget | undefined = $state();
 
   async function setup() {
@@ -119,10 +124,21 @@
         bind:this={turnstile}
         siteKey={data.siteKey}
         bind:token
+        bind:status={captchaStatus}
         onerror={(text) => (message = text)}
       />
-      <button class="auth-submit" disabled={busy || !token}>
-        {busy ? "변경 중…" : "비밀번호 변경"}
+      <button
+        class="auth-submit"
+        class:danger={captchaStatus === "error"}
+        type={captchaStatus === "error" ? "button" : "submit"}
+        disabled={busy || (!token && captchaStatus !== "error")}
+        onclick={captchaStatus === "error" ? () => location.reload() : undefined}
+      >
+        {busy
+          ? "변경 중…"
+          : token
+            ? "비밀번호 변경"
+            : turnstileWaitLabel(captchaStatus)}
       </button>
     </form>
   {:else if hasPassword === false}
@@ -132,7 +148,7 @@
   {/if}
 
   {#if message}<p
-      class="auth-message"
+      class="form-message"
       data-kind={success ? "success" : "error"}
       role={success ? "status" : "alert"}
     >

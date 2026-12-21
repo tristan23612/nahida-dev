@@ -730,7 +730,7 @@ html[data-theme="dark"] .auth-card {
   width: 100%;
   min-height: 42px;
 }
-.auth-message {
+.form-message {
   margin: 16px 0 0;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
@@ -741,7 +741,7 @@ html[data-theme="dark"] .auth-card {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.auth-message[data-kind="success"] {
+.form-message[data-kind="success"] {
   border-color: color-mix(in srgb, var(--success) 35%, var(--border));
   background: color-mix(in srgb, var(--success) 6%, var(--surface));
   color: var(--success);

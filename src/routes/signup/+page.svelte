@@ -1,6 +1,10 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
   import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
+  import {
+    turnstileWaitLabel,
+    type TurnstileStatus,
+  } from "../../lib/features/auth/turnstile";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
   let name = $state("");
@@ -10,6 +14,7 @@
   let busy = $state(false);
   let token = $state("");
   let success = $state(false);
+  let captchaStatus = $state<TurnstileStatus>("verifying");
   let turnstile: TurnstileWidget;
   async function signup() {
     busy = true;
@@ -72,12 +77,21 @@
       bind:this={turnstile}
       siteKey={data.siteKey}
       bind:token
+      bind:status={captchaStatus}
       onerror={(text) => (message = text)}
     />
-    <button class="auth-submit" disabled={busy || !token}>확인 메일 보내기</button>
+    <button
+      class="auth-submit"
+      class:danger={captchaStatus === "error"}
+      type={captchaStatus === "error" ? "button" : "submit"}
+      disabled={busy || (!token && captchaStatus !== "error")}
+      onclick={captchaStatus === "error" ? () => location.reload() : undefined}
+    >
+      {token ? "확인 메일 보내기" : turnstileWaitLabel(captchaStatus)}
+    </button>
   </form>
   {#if message}<p
-      class="auth-message"
+      class="form-message"
       data-kind={success ? "success" : "error"}
       role={success ? "status" : "alert"}
     >

@@ -1,6 +1,10 @@
 <script lang="ts">
   import { authClient } from "../../lib/features/auth/client";
   import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
+  import {
+    turnstileWaitLabel,
+    type TurnstileStatus,
+  } from "../../lib/features/auth/turnstile";
   import { page } from "$app/state";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
@@ -9,6 +13,7 @@
   let message = $state("");
   let busy = $state(false);
   let captchaToken = $state("");
+  let captchaStatus = $state<TurnstileStatus>("verifying");
   let turnstile: TurnstileWidget;
   // Turnstile 토큰은 한 번만 쓸 수 있으므로 요청 후 다시 발급받는다.
   function refreshCaptcha() {
@@ -101,10 +106,21 @@
       bind:this={turnstile}
       siteKey={data.siteKey}
       bind:token={captchaToken}
+      bind:status={captchaStatus}
       onerror={(text) => (message = text)}
     />
-    <button class="auth-submit" disabled={busy || !captchaToken}>
-      {busy ? "로그인 중…" : "이메일로 로그인"}
+    <button
+      class="auth-submit"
+      class:danger={captchaStatus === "error"}
+      type={captchaStatus === "error" ? "button" : "submit"}
+      disabled={busy || (!captchaToken && captchaStatus !== "error")}
+      onclick={captchaStatus === "error" ? () => location.reload() : undefined}
+    >
+      {busy
+        ? "로그인 중…"
+        : captchaToken
+          ? "이메일로 로그인"
+          : turnstileWaitLabel(captchaStatus)}
     </button>
   </form>
 
@@ -139,7 +155,7 @@
     </button>
   </div>
 
-  {#if message}<p class="auth-message" role="alert">{message}</p>{/if}
+  {#if message}<p class="form-message" role="alert">{message}</p>{/if}
   <footer class="auth-footer">
     <span>아직 계정이 없으신가요?</span><a href="/signup">계정 만들기</a>
   </footer>
