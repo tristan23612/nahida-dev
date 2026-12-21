@@ -228,9 +228,35 @@
     gap: 8px;
     font-weight: 400;
   }
+  /* 전역 input 스타일(높이 38px, 안쪽 여백, 테두리)이 체크박스에 적용되지 않게 되돌린다. */
+  .scope-option input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-height: 0;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--accent);
+  }
   .scope-option code {
     color: var(--text-muted);
     font-size: var(--font-size-xs);
+  }
+  /* 전역 input과 같은 모양으로 맞춘다. */
+  .admin-form select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--canvas);
+    color: var(--text);
+    font: inherit;
+  }
+  .admin-form select:focus {
+    border-color: var(--accent);
+    outline: 2px solid color-mix(in srgb, var(--accent) 24%, transparent);
+    outline-offset: 0;
   }
   .form-controls {
     display: flex;
