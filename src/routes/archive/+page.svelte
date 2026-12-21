@@ -3,6 +3,8 @@
   import type { PageProps } from "./$types";
   import { stateLabel } from "../../lib/status";
   import LocalTime from "../../lib/LocalTime.svelte";
+  import Select from "../../lib/Select.svelte";
+  import type { SelectOption } from "../../lib/select";
   import TurnstileWidget from "../../lib/features/auth/TurnstileWidget.svelte";
   import {
     turnstileWaitLabel,
@@ -16,12 +18,7 @@
     ids: number[];
   };
   type ArchiveRow = { row: string[]; id: number; sourceIndex: number };
-  type ScopeOption = {
-    label: string;
-    value?: string;
-    action?: "newer" | "older";
-    disabled?: boolean;
-  };
+  type ScopeOption = SelectOption & { action?: "newer" | "older" };
   type ReturnState = {
     query: string;
     scope: string;
@@ -74,8 +71,6 @@
   let limit = $state(100);
   let selectedId = $state<number | null>(null);
   let context = $state<ContextView | null>(null);
-  let scopeOpen = $state(false);
-  let activeOption = $state(0);
   const columnRatios = [3, 3, 6, 3, 2, 4, 4];
   const totalColumnRatio = columnRatios.reduce((sum, ratio) => sum + ratio, 0);
 
@@ -158,15 +153,6 @@
   });
   const statusLabel = $derived(stateLabel(status?.state, "알 수 없음"));
 
-  function closeScopeOnOutside(event: MouseEvent) {
-    if (
-      scopeOpen &&
-      event.target instanceof Element &&
-      !event.target.closest(".scope-picker")
-    )
-      scopeOpen = false;
-  }
-
   async function copy() {
     try {
       const rows = selected ? [selected] : shown;
@@ -198,7 +184,6 @@
       returnState: { query, scope, gallery, limit, selectedId: selected.id },
     };
     gallery = targetGallery;
-    scopeOpen = false;
     document.getElementById("scope-toggle")?.focus();
     await tick();
     document
@@ -218,8 +203,7 @@
   }
 
   function chooseScope(option: ScopeOption) {
-    if (option.disabled) return;
-    if ("action" in option && context) {
+    if (option.action && context) {
       if (option.action === "newer")
         context = { ...context, start: Math.max(0, context.start - 50) };
       if (option.action === "older")
@@ -230,31 +214,6 @@
     } else if (option.value !== undefined) {
       scope = option.value;
       limit = 100;
-    }
-    scopeOpen = false;
-  }
-
-  function handleScopeKeydown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      if (scopeOpen) {
-        scopeOpen = false;
-        document.getElementById("scope-toggle")?.focus();
-      }
-      return;
-    }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!scopeOpen) {
-        scopeOpen = true;
-        activeOption = 0;
-      }
-      activeOption =
-        (activeOption +
-          (event.key === "ArrowDown" ? 1 : scopeOptions.length - 1)) %
-        scopeOptions.length;
-      requestAnimationFrame(() =>
-        document.getElementById("scope-option-" + activeOption)?.focus(),
-      );
     }
   }
 
@@ -275,7 +234,6 @@
   <meta name="robots" content="noindex,nofollow" />
   <meta name="referrer" content="same-origin" />
 </svelte:head>
-<svelte:window onclick={closeScopeOnOutside} />
 
 <section class="archive">
   <div class="archive-heading">
@@ -393,59 +351,15 @@
       aria-label="아카이브 검색 및 보기"
     >
       <div class="scope-picker">
-        <button
+        <Select
           id="scope-toggle"
-          class="scope-toggle"
-          type="button"
-          aria-label="검색 범위"
-          aria-haspopup="listbox"
-          aria-expanded={scopeOpen}
-          onclick={() => {
-            scopeOpen = !scopeOpen;
-            activeOption = 0;
-          }}
-          onkeydown={handleScopeKeydown}
-        >
-          <span>{scopeLabel}</span><svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <path d="m7 10 5 5 5-5" />
-          </svg>
-        </button>
-        {#if scopeOpen}
-          <div
-            class="scope-menu"
-            role="listbox"
-            tabindex="-1"
-            aria-label={context ? "주변 기록 이동" : "검색 범위"}
-            onkeydown={handleScopeKeydown}
-          >
-            {#each scopeOptions as option, i}
-              <button
-                id={"scope-option-" + i}
-                class="scope-option"
-                class:selected-option={i === activeOption}
-                role="option"
-                aria-selected={"value" in option
-                  ? option.value === scope
-                  : false}
-                aria-disabled={option.disabled || undefined}
-                disabled={option.disabled}
-                onclick={() => chooseScope(option)}
-              >
-                {option.label}{"value" in option && option.value === scope
-                  ? " ✓"
-                  : ""}
-              </button>
-            {/each}
-          </div>
-        {/if}
+          options={scopeOptions}
+          bind:value={scope}
+          display={scopeLabel}
+          ariaLabel="검색 범위"
+          menuLabel={context ? "주변 기록 이동" : "검색 범위"}
+          onselect={chooseScope}
+        />
       </div>
       {#if context}
         <div class="search-context">
@@ -591,74 +505,8 @@
     background: var(--canvas);
   }
   .scope-picker {
-    position: relative;
     grid-area: scope;
     width: 132px;
-  }
-  .scope-toggle {
-    display: flex;
-    width: 100%;
-    min-height: 38px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 9px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--font-size-md);
-    font-weight: 500;
-  }
-  .scope-toggle span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .scope-toggle svg {
-    color: var(--text-muted);
-  }
-  .scope-menu {
-    position: absolute;
-    z-index: 30;
-    top: calc(100% + 5px);
-    left: 0;
-    display: grid;
-    width: 100%;
-    max-height: min(320px, 60vh);
-    gap: 2px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding: 5px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    transform-origin: top left;
-    animation: scope-menu-in 140ms ease-out both;
-  }
-  .scope-option {
-    min-width: 0;
-    min-height: 35px;
-    overflow: hidden;
-    padding: 7px 6px;
-    border: 0;
-    border-radius: 5px;
-    background: transparent;
-    color: var(--text);
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 450;
-  }
-  .scope-option:hover,
-  .scope-option.selected-option {
-    background: var(--surface-hover);
-  }
-  .scope-option[aria-disabled="true"] {
-    color: var(--text-muted);
-    opacity: 0.5;
   }
   .archive-query,
   .search-context {
@@ -910,16 +758,6 @@
   }
   .access-panel.verifying .spinner {
     margin-top: 10px;
-  }
-  @keyframes scope-menu-in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
   }
   @keyframes search-mode-in {
     from {

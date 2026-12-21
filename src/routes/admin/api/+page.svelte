@@ -2,12 +2,20 @@
   import { page } from "$app/state";
   import type { PageProps } from "./$types";
   import LocalTime from "../../../lib/LocalTime.svelte";
+  import Select from "../../../lib/Select.svelte";
 
   let { data, form }: PageProps = $props();
   const scopeLabels: Record<string, string> = {
     "archive:read": "아카이브 읽기",
     "archive:write": "아카이브 쓰기",
   };
+  const expiryOptions = [
+    { label: "만료 없음", value: "0" },
+    { label: "30일", value: "30" },
+    { label: "90일", value: "90" },
+    { label: "1년", value: "365" },
+  ];
+  let expiry = $state("0");
   let copied = $state(false);
 
   function keyState(key: (typeof data.keys)[number]) {
@@ -119,12 +127,12 @@
           {/each}
         </fieldset>
         <label for="key-expiry">만료</label>
-        <select id="key-expiry" name="expiresInDays">
-          <option value="0">만료 없음</option>
-          <option value="30">30일</option>
-          <option value="90">90일</option>
-          <option value="365">1년</option>
-        </select>
+        <Select
+          id="key-expiry"
+          name="expiresInDays"
+          options={expiryOptions}
+          bind:value={expiry}
+        />
         <div><button>키 발급</button></div>
       </form>
     </section>
@@ -217,7 +225,7 @@
   }
   .scope-group {
     display: grid;
-    gap: 6px;
+    gap: 8px;
     margin: 4px 0;
     padding: 0;
     border: 0;
@@ -225,8 +233,23 @@
   .scope-option {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--canvas);
     font-weight: 400;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease;
+  }
+  .scope-option:hover {
+    background: var(--surface-hover);
+  }
+  .scope-option:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
   }
   /* 전역 input 스타일(높이 38px, 안쪽 여백, 테두리)이 체크박스에 적용되지 않게 되돌린다. */
   .scope-option input[type="checkbox"] {
@@ -239,24 +262,9 @@
     accent-color: var(--accent);
   }
   .scope-option code {
+    margin-left: auto;
     color: var(--text-muted);
     font-size: var(--font-size-xs);
-  }
-  /* 전역 input과 같은 모양으로 맞춘다. */
-  .admin-form select {
-    width: 100%;
-    min-height: 38px;
-    padding: 8px 12px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: var(--canvas);
-    color: var(--text);
-    font: inherit;
-  }
-  .admin-form select:focus {
-    border-color: var(--accent);
-    outline: 2px solid color-mix(in srgb, var(--accent) 24%, transparent);
-    outline-offset: 0;
   }
   .form-controls {
     display: flex;
