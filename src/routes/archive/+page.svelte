@@ -819,6 +819,7 @@
   .more {
     display: flex;
     min-width: 180px;
+    align-items: center;
     justify-content: center;
     gap: 6px;
     margin: 16px auto;
