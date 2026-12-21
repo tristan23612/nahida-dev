@@ -785,12 +785,9 @@
     }
     .search {
       top: 60px;
-      grid-template-columns: 92px minmax(0, 1fr);
+      grid-template-columns: 132px minmax(0, 1fr);
       grid-template-areas: "scope actions" "query query";
       row-gap: 7px;
-    }
-    .scope-picker {
-      width: 92px;
     }
     .search-actions {
       justify-content: flex-end;
@@ -829,12 +826,6 @@
     }
   }
   @media (max-width: 380px) {
-    .search {
-      grid-template-columns: 80px minmax(0, 1fr);
-    }
-    .scope-picker {
-      width: 80px;
-    }
     .search-actions {
       gap: 4px;
     }

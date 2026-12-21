@@ -189,7 +189,10 @@
     top: calc(100% + 5px);
     left: 0;
     display: grid;
-    width: 100%;
+    /* 버튼보다 좁아지지 않고, 라벨이 길면 버튼 밖으로 넓어진다. */
+    width: max-content;
+    min-width: 100%;
+    max-width: min(280px, calc(100vw - 28px));
     max-height: min(320px, 60vh);
     gap: 2px;
     overflow-x: hidden;
