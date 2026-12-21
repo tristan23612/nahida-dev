@@ -922,20 +922,6 @@ tr:last-child td {
     align-self: center;
   }
 }
-@media (max-width: 380px) {
-  .brand {
-    gap: 4px;
-  }
-  .header-actions {
-    gap: 4px;
-  }
-  .auth-card {
-    width: calc(100% + 28px);
-    margin-right: -14px;
-    margin-left: -14px;
-    padding-inline: 8px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
