@@ -8,6 +8,7 @@
   let sessions = $state<any[]>([]);
   let loading = $state(true);
   let sessionsError = $state("");
+  let sessionStale = $state(false);
   let confirmDelete = $state(false);
   let deletePhrase = $state("");
   let deleting = $state(false);
@@ -17,6 +18,7 @@
   async function load() {
     loading = true;
     sessionsError = "";
+    sessionStale = false;
     try {
       // 세션 갱신(쓰기)이 동시에 일어나지 않도록 순서대로 요청한다.
       const passkeyResult = await authClient.passkey.listUserPasskeys();
@@ -24,7 +26,9 @@
       if (passkeyResult.data) passkeys = passkeyResult.data;
       if (sessionResult.data) sessions = sessionResult.data;
       if (passkeyResult.error) message = "패스키를 불러오지 못했습니다.";
-      if (sessionResult.error)
+      if (sessionResult.error?.code === "SESSION_NOT_FRESH")
+        sessionStale = true;
+      else if (sessionResult.error)
         sessionsError = [
           sessionResult.error.status,
           sessionResult.error.code ?? sessionResult.error.message,
@@ -211,7 +215,11 @@
               모든 기기 로그아웃
             </button>{/if}
         </div>
-        {#if sessionsError}
+        {#if sessionStale}
+          <p class="feedback" role="status">
+            보안을 위해 다시 로그인해야 볼 수 있습니다. <a href="/login?returnTo=%2Faccount">다시 로그인</a>
+          </p>
+        {:else if sessionsError}
           <p class="feedback" data-kind="error" role="alert">
             로그인 기기를 불러오지 못했습니다 ({sessionsError}).
             <button class="secondary small-button" onclick={load}>다시 시도</button>
