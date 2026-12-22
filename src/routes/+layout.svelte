@@ -24,16 +24,24 @@
       // 아이콘 교체 같은 DOM 갱신까지 끝난 뒤에 새 화면을 캡처한다.
       await tick();
     };
+    const motion =
+      animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 터치 기기에서는 주소창 등으로 뷰포트 크기가 변해 스냅샷이 찌그러지므로 View Transitions를 쓰지 않는다.
     if (
-      animate &&
+      motion &&
       "startViewTransition" in document &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches
+      !matchMedia("(pointer: coarse)").matches
     ) {
       // 개별 요소의 색 전환이 화면 전체 크로스페이드와 어긋나지 않게 잠시 끈다.
       root.classList.add("theme-switching");
       document
         .startViewTransition(apply)
         .finished.finally(() => root.classList.remove("theme-switching"));
+    } else if (motion) {
+      // 모든 요소에 같은 색 전환을 거는 방식으로 동기화한다.
+      root.classList.add("theme-fade");
+      void apply();
+      setTimeout(() => root.classList.remove("theme-fade"), 300);
     } else void apply();
     if (persist) {
       explicitTheme = value;

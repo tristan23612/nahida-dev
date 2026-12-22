@@ -927,7 +927,7 @@ tr:last-child td {
     align-self: center;
   }
 }
-/* 테마 전환: 화면 전체를 한 번에 크로스페이드하고, 요소별 색 전환은 끄다. */
+/* 테마 전환(데스크톱): 화면 전체를 한 번에 크로스페이드하고, 요소별 색 전환은 끈다. */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
@@ -936,6 +936,18 @@ html.theme-switching *::after {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.2s;
+}
+/* 테마 전환(터치 기기): 모든 요소에 같은 색 전환을 건다. */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    fill 0.2s ease,
+    stroke 0.2s ease,
+    box-shadow 0.2s ease !important;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
