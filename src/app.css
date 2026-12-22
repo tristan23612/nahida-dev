@@ -927,6 +927,16 @@ tr:last-child td {
     align-self: center;
   }
 }
+/* 테마 전환: 화면 전체를 한 번에 크로스페이드하고, 요소별 색 전환은 끄다. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import type { LayoutProps } from "./$types";
   import { authClient } from "../lib/features/auth/client";
   import "../app.css";
@@ -16,9 +16,25 @@
     { href: "/docs/api", label: "API" },
   ];
 
-  function setTheme(value: string, persist = false) {
-    theme = value;
-    document.documentElement.dataset.theme = value;
+  function setTheme(value: string, persist = false, animate = false) {
+    const root = document.documentElement;
+    const apply = async () => {
+      theme = value;
+      root.dataset.theme = value;
+      // 아이콘 교체 같은 DOM 갱신까지 끝난 뒤에 새 화면을 캡처한다.
+      await tick();
+    };
+    if (
+      animate &&
+      "startViewTransition" in document &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      // 개별 요소의 색 전환이 화면 전체 크로스페이드와 어긋나지 않게 잠시 끈다.
+      root.classList.add("theme-switching");
+      document
+        .startViewTransition(apply)
+        .finished.finally(() => root.classList.remove("theme-switching"));
+    } else void apply();
     if (persist) {
       explicitTheme = value;
       try {
@@ -127,7 +143,8 @@
   <div class="header-actions">
     <button
       class="icon-button"
-      onclick={() => setTheme(theme === "dark" ? "light" : "dark", true)}
+      onclick={() =>
+        setTheme(theme === "dark" ? "light" : "dark", true, true)}
       aria-label={theme === "dark" ? "라이트 테마로 변경" : "다크 테마로 변경"}
       title={theme === "dark" ? "라이트 테마" : "다크 테마"}
     >
