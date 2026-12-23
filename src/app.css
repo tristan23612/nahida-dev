@@ -131,9 +131,15 @@ input:focus-visible,
   height: 40px;
   border-radius: 9px;
   background: var(--surface);
-  /* 테두리를 border 대신 이미지 위에 그리는 outline으로 둔다. */
-  outline: 1px solid var(--border);
-  outline-offset: -1px;
+  position: relative;
+}
+.brand-mark::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
 }
 .brand-logo {
   display: block;
