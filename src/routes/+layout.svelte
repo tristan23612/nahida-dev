@@ -38,7 +38,7 @@
         .startViewTransition(apply)
         .finished.finally(() => root.classList.remove("theme-switching"));
     } else if (motion) {
-      // 모든 요소에 같은 색 전환을 거는 방식으로 동기화한다.
+      // 색 변수를 :root에서 한 번에 전환해 모든 요소를 동기화한다.
       root.classList.add("theme-fade");
       void apply();
       setTimeout(() => root.classList.remove("theme-fade"), 300);

@@ -937,17 +937,88 @@ html.theme-switching *::after {
 ::view-transition-new(root) {
   animation-duration: 0.2s;
 }
-/* 테마 전환(터치 기기): 모든 요소에 같은 색 전환을 건다. */
+/* 테마 전환(터치 기기): 색 변수 자체를 한 곳(:root)에서 한 번만 전환한다.
+   모든 요소가 같은 변수를 읽으니 상속 지연 없이 같은 프레임에 같은 색이 된다. */
+@property --canvas {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --surface-subtle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6f8fa;
+}
+@property --surface-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f3f4f6;
+}
+@property --text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1f2328;
+}
+@property --text-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #656d76;
+}
+@property --border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d1d9e0;
+}
+@property --border-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #eaeef2;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0969da;
+}
+@property --accent-subtle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ddf4ff;
+}
+@property --danger {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #cf222e;
+}
+@property --success {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1a7f37;
+}
+html.theme-fade {
+  transition:
+    --canvas 0.2s ease,
+    --surface 0.2s ease,
+    --surface-subtle 0.2s ease,
+    --surface-hover 0.2s ease,
+    --text 0.2s ease,
+    --text-muted 0.2s ease,
+    --border 0.2s ease,
+    --border-muted 0.2s ease,
+    --accent 0.2s ease,
+    --accent-subtle 0.2s ease,
+    --danger 0.2s ease,
+    --success 0.2s ease;
+}
+/* 요소별 색 전환이 변수 애니메이션 위에 또 겹치지 않게 잠시 끈다. */
 html.theme-fade *,
 html.theme-fade *::before,
 html.theme-fade *::after {
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    fill 0.2s ease,
-    stroke 0.2s ease,
-    box-shadow 0.2s ease !important;
+  transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
